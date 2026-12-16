@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "name": "Stars Hub",
+    "category": "Games",
+    "stars_rate": "25% Stars",
+    "description": "Earn stars completing daily tasks",
+    "url": "https://t.me/YourBot",
+    "icon": "\u2b50",
+    "featured": 1,
+    "clicks": 0,
+    "created_at": 1797448023
+  }
+]

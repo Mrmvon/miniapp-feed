@@ -1,0 +1,20 @@
+[
+  {
+    "id": 2,
+    "filename": "clip_1797440871.mp4",
+    "url": "/videos/clip_1797440871.mp4",
+    "title": "Test Clip",
+    "caption": "My first feed video",
+    "affiliate_url": "",
+    "created_at": 1797440873
+  },
+  {
+    "id": 1,
+    "filename": "clip_1797439892.mp4",
+    "url": "/videos/clip_1797439892.mp4",
+    "title": "Test Clip",
+    "caption": "My first feed video",
+    "affiliate_url": "",
+    "created_at": 1797439894
+  }
+]
