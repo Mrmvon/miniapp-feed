@@ -668,13 +668,17 @@ avatar.alt = creator.name;
         creatorHandle.textContent = creator.handle;
 
         creatorInfo.append(creatorName, creatorHandle);
-        creatorBox.append(avatar, creatorInfo);
+creatorBox.append(avatar, creatorInfo);
 
-        const caption = document.createElement("p");
-        caption.className = "post-caption";
-        caption.textContent = post.caption;
+const caption = document.createElement("p");
+caption.className = "post-caption";
+caption.textContent = post.caption;
 
-        article.append(creatorBox, caption);
+const postContent = document.createElement("div");
+postContent.className = "post-content";
+
+postContent.append(creatorBox, caption);
+article.appendChild(postContent);
 
         if (post.type === "video") {
           const video = document.createElement("video");
