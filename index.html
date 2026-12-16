@@ -220,6 +220,92 @@ header {
     transform: translateX(-50%);
   }
 }
+/* CREATOR PROFILE */
+
+.profile-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  overflow-y: auto;
+  padding: 75px 20px 90px;
+}
+
+.profile-screen.open {
+  display: block;
+}
+
+.profile-header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.profile-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--accent);
+  margin-bottom: 15px;
+}
+
+.profile-name {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.profile-handle {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.profile-bio {
+  max-width: 400px;
+  margin: 15px auto;
+  color: #ddd;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.profile-posts-title {
+  border-top: 1px solid #292a35;
+  padding: 20px 0 12px;
+  font-weight: bold;
+}
+
+.profile-posts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.profile-post-card {
+  aspect-ratio: 1;
+  background: var(--panel);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.profile-post-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-back {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 31;
+  background: #222431;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 16px;
+  font-size: 14px;
+}
 </style>
 </head>
 
@@ -312,6 +398,19 @@ header {
   </article>
 
 </main>
+<section class="profile-screen" id="profileScreen">
+  <button class="profile-back" id="profileBack">← Back</button>
+
+  <div class="profile-header">
+    <img class="profile-avatar" id="profileAvatar" src="" alt="">
+    <div class="profile-name" id="profileName"></div>
+    <div class="profile-handle" id="profileHandle"></div>
+    <p class="profile-bio" id="profileBio"></p>
+  </div>
+
+  <div class="profile-posts-title">Posts</div>
+  <div class="profile-posts" id="profilePosts"></div>
+</section>
 
 <nav class="bottom-nav">
   <div class="nav-item active">
@@ -362,6 +461,81 @@ const videoObserver = new IntersectionObserver(entries => {
 
 document.querySelectorAll("video").forEach(video => {
   videoObserver.observe(video);
+});
+// CREATOR PROFILE FUNCTIONALITY
+
+const creators = {
+  amarajames: {
+    name: "Amara James",
+    handle: "@amarajames",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300",
+    bio: "Sharing nature, lifestyle and beautiful moments."
+  },
+  danielcole: {
+    name: "Daniel Cole",
+    handle: "@danielcole",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300",
+    bio: "Photography, creativity and everyday inspiration."
+  },
+  noraw: {
+    name: "Nora Williams",
+    handle: "@noraw",
+    avatar: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=300",
+    bio: "Finding peace and beauty in everyday life."
+  }
+};
+
+function openCreatorProfile(username) {
+  const creator = creators[username];
+  if (!creator) return;
+
+  document.getElementById("profileAvatar").src = creator.avatar;
+  document.getElementById("profileName").textContent = creator.name;
+  document.getElementById("profileHandle").textContent = creator.handle;
+  document.getElementById("profileBio").textContent = creator.bio;
+
+  const creatorPosts = [...document.querySelectorAll(".post")].filter(post =>
+    post.querySelector(".creator-handle")?.textContent.trim() === creator.handle
+  );
+
+  const profilePosts = document.getElementById("profilePosts");
+  profilePosts.innerHTML = "";
+
+  creatorPosts.forEach(post => {
+    const media = post.querySelector(".post-media");
+    const card = document.createElement("div");
+    card.className = "profile-post-card";
+
+    if (media?.tagName === "VIDEO") {
+      const poster = document.createElement("img");
+      poster.src = media.poster || "";
+      poster.alt = "Video post";
+      card.appendChild(poster);
+    } else if (media) {
+      const img = document.createElement("img");
+      img.src = media.src;
+      img.alt = "Creator post";
+      card.appendChild(img);
+    }
+
+    profilePosts.appendChild(card);
+  });
+
+  document.getElementById("profileScreen").classList.add("open");
+}
+
+document.querySelectorAll(".creator").forEach((creatorElement, index) => {
+  const handles = ["amarajames", "danielcole", "noraw"];
+  const username = handles[index];
+
+  creatorElement.style.cursor = "pointer";
+  creatorElement.addEventListener("click", () => {
+    openCreatorProfile(username);
+  });
+});
+
+document.getElementById("profileBack").addEventListener("click", () => {
+  document.getElementById("profileScreen").classList.remove("open");
 });
 </script>
 
