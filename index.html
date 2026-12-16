@@ -653,8 +653,9 @@ async function loadPosts() {
         creatorBox.dataset.creator = post.creator;
 
         const avatar = document.createElement("img");
-        avatar.src = creator.avatar;
-        avatar.alt = creator.name;
+avatar.className = "avatar";
+avatar.src = creator.avatar;
+avatar.alt = creator.name;
 
         const creatorInfo = document.createElement("div");
 
