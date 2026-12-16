@@ -524,20 +524,197 @@ function openCreatorProfile(username) {
   document.getElementById("profileScreen").classList.add("open");
 }
 
-document.querySelectorAll(".creator").forEach((creatorElement, index) => {
-  const handles = ["amarajames", "danielcole", "noraw"];
-  const username = handles[index];
-
-  creatorElement.style.cursor = "pointer";
-  creatorElement.addEventListener("click", () => {
-    openCreatorProfile(username);
-  });
+document.getElementById("profileBack").addEventListener("click", () => {
+  document.getElementById("profileScreen").classList.remove("open");
 });
+
+// LOAD POSTS FROM JSON
+async function loadPosts() {
+  const feed = document.getElementById("feed");
+
+  try {
+    const response = await fetch("./posts.json");
+
+    if (!response.ok) {
+      throw new Error("Could not load posts");
+    }
+
+    const data = await response.json();
+
+    feed.innerHTML = "";
+
+    data.posts
+      .filter(post => post.published === true)
+      .forEach(post => {
+        const creator = creators[post.creator];
+        if (!creator) return;
+
+        const article = document.createElement("article");
+        article.className = "post";
+
+        const creatorBox = document.createElement("div");
+        creatorBox.className = "creator";
+        creatorBox.dataset.creator = post.creator;
+
+        const avatar = document.createElement("img");
+        avatar.src = creator.avatar;
+        avatar.alt = creator.name;
+
+        const creatorInfo = document.createElement("div");
+
+        const creatorName = document.createElement("div");
+        creatorName.className = "creator-name";
+        creatorName.textContent = creator.name;
+
+        const creatorHandle = document.createElement("div");
+        creatorHandle.className = "creator-handle";
+        creatorHandle.textContent = creator.handle;
+
+        creatorInfo.append(creatorName, creatorHandle);
+        creatorBox.append(avatar, creatorInfo);
+
+        const caption = document.createElement("p");
+        caption.className = "post-caption";
+        caption.textContent = post.caption;
+
+        article.append(creatorBox, caption);
+
+        if (post.type === "video") {
+          const video = document.createElement("video");
+          video.className = "post-media";
+          video.src = post.media;
+          video.poster = post.thumbnail || "";
+          video.autoplay = true;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+
+          article.appendChild(video);
+          videoObserver.observe(video);
+        } else if (post.type === "image") {
+          const image = document.createElement("img");
+          image.className = "post-media";
+          image.src = post.media;
+          image.alt = post.caption;
+
+          article.appendChild(image);
+        }
+
+        feed.appendChild(article);
+      });
+
+  } catch (error) {
+    feed.textContent = "Unable to load posts. Please try again later.";
+    console.error(error);
+  }
+}
+
+// OPEN CREATOR PROFILES FROM DYNAMIC POSTS
+document.getElementById("feed").addEventListener("click", event => {
+  const creatorElement = event.target.closest(".creator");
+  if (!creatorElement) return;
+
+  openCreatorProfile(creatorElement.dataset.creator);
+});
+
+loadPosts();
+
 
 document.getElementById("profileBack").addEventListener("click", () => {
   document.getElementById("profileScreen").classList.remove("open");
 });
-</script>
 
+// LOAD POSTS FROM JSON
+async function loadPosts() {
+  const feed = document.getElementById("feed");
+
+  try {
+    const response = await fetch("./posts.json");
+
+    if (!response.ok) {
+      throw new Error("Could not load posts");
+    }
+
+    const data = await response.json();
+
+    feed.innerHTML = "";
+
+    data.posts
+      .filter(post => post.published === true)
+      .forEach(post => {
+        const creator = creators[post.creator];
+        if (!creator) return;
+
+        const article = document.createElement("article");
+        article.className = "post";
+
+        const creatorBox = document.createElement("div");
+        creatorBox.className = "creator";
+        creatorBox.dataset.creator = post.creator;
+
+        const avatar = document.createElement("img");
+        avatar.src = creator.avatar;
+        avatar.alt = creator.name;
+
+        const creatorInfo = document.createElement("div");
+
+        const creatorName = document.createElement("div");
+        creatorName.className = "creator-name";
+        creatorName.textContent = creator.name;
+
+        const creatorHandle = document.createElement("div");
+        creatorHandle.className = "creator-handle";
+        creatorHandle.textContent = creator.handle;
+
+        creatorInfo.append(creatorName, creatorHandle);
+        creatorBox.append(avatar, creatorInfo);
+
+        const caption = document.createElement("p");
+        caption.className = "post-caption";
+        caption.textContent = post.caption;
+
+        article.append(creatorBox, caption);
+
+        if (post.type === "video") {
+          const video = document.createElement("video");
+          video.className = "post-media";
+          video.src = post.media;
+          video.poster = post.thumbnail || "";
+          video.autoplay = true;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+
+          article.appendChild(video);
+          videoObserver.observe(video);
+        } else if (post.type === "image") {
+          const image = document.createElement("img");
+          image.className = "post-media";
+          image.src = post.media;
+          image.alt = post.caption;
+
+          article.appendChild(image);
+        }
+
+        feed.appendChild(article);
+      });
+
+  } catch (error) {
+    feed.textContent = "Unable to load posts. Please try again later.";
+    console.error(error);
+  }
+}
+
+// OPEN CREATOR PROFILES FROM DYNAMIC POSTS
+document.getElementById("feed").addEventListener("click", event => {
+  const creatorElement = event.target.closest(".creator");
+  if (!creatorElement) return;
+
+  openCreatorProfile(creatorElement.dataset.creator);
+});
+
+loadPosts();
+
+</script>
 </body>
 </html>
