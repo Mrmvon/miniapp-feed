@@ -1,0 +1,38 @@
+
+{
+  "posts": [
+    {
+      "id": "post001",
+      "creator": "amarajames",
+      "type": "image",
+      "caption": "Sometimes the best thing you can do is step away, breathe, and appreciate the world around you.",
+      "media": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200",
+      "thumbnail": "",
+      "tags": ["Nature", "Life", "TokStar"],
+      "premium": false,
+      "published": true
+    },
+    {
+      "id": "post002",
+      "creator": "danielcole",
+      "type": "video",
+      "caption": "Find beauty in the little things. Every day gives us another reason to keep moving.",
+      "media": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+      "thumbnail": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200",
+      "tags": ["Photography", "DailyMoments"],
+      "premium": false,
+      "published": true
+    },
+    {
+      "id": "post003",
+      "creator": "noraw",
+      "type": "image",
+      "caption": "A quiet mind and a peaceful heart. That's a beautiful kind of success.",
+      "media": "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1200",
+      "thumbnail": "",
+      "tags": ["Peace", "Lifestyle", "TokStar"],
+      "premium": false,
+      "published": true
+    }
+  ]
+}
