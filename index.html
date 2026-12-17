@@ -426,12 +426,14 @@ function createAvatar(creator, className = "avatar") {
     img.className = className;
     img.src = creator.avatar;
     img.alt = creator.name;
+
     img.onerror = () => {
       const fallback = document.createElement("div");
       fallback.className = "avatar-fallback";
       fallback.textContent = creator.name.charAt(0).toUpperCase();
       img.replaceWith(fallback);
     };
+
     return img;
   }
 
@@ -444,7 +446,12 @@ function createAvatar(creator, className = "avatar") {
 function openCreatorProfile(username) {
   const creator = getCreator(username);
 
-  document.getElementById("profileAvatar").src = creator.avatar || "";
+  const avatar = document.getElementById("profileAvatar");
+
+  avatar.src = creator.avatar || "";
+  avatar.alt = creator.name;
+  avatar.style.display = creator.avatar ? "inline-block" : "none";
+
   document.getElementById("profileName").textContent = creator.name;
   document.getElementById("profileHandle").textContent = creator.handle;
   document.getElementById("profileBio").textContent = creator.bio;
@@ -463,12 +470,14 @@ function openCreatorProfile(username) {
         img.src = post.media_url + "?profile=1";
         img.alt = post.text_content || "Post image";
         card.appendChild(img);
+
       } else if (post.content_type === "video" && post.media_url) {
         const video = document.createElement("video");
         video.src = post.media_url + "?profile=1";
         video.muted = true;
         video.playsInline = true;
         card.appendChild(video);
+
       } else {
         card.style.display = "flex";
         card.style.alignItems = "center";
@@ -550,7 +559,6 @@ function renderPost(post) {
   caption.textContent = post.text_content || "";
 
   content.append(label, creatorBox, caption);
-
   article.appendChild(content);
 
   return article;
@@ -558,7 +566,7 @@ function renderPost(post) {
 
 async function loadTokStar() {
   try {
-    // Load creator profile information where available.
+    // Load optional creator information such as avatars.
     try {
       const creatorResponse = await fetch("./creators.json");
 
@@ -567,10 +575,10 @@ async function loadTokStar() {
         creators = creatorData.creators || {};
       }
     } catch (error) {
-      console.log("Using default creator profiles.");
+      console.log("Optional creator profiles unavailable.");
     }
 
-    // Load live posts from Cloudflare.
+    // Load posts and creator details from Cloudflare.
     const response = await fetch(API_URL + "?refresh=" + Date.now(), {
       cache: "no-store"
     });
@@ -586,6 +594,18 @@ async function loadTokStar() {
     }
 
     allPosts = data.posts;
+
+    // API information takes priority over local creator information.
+    allPosts.forEach(post => {
+      const username = post.creator_username;
+      const existing = creators[username] || {};
+
+      creators[username] = {
+        ...existing,
+        display_name: post.creator_display_name || username,
+        bio: post.creator_bio || existing.bio || ""
+      };
+    });
 
     feed.innerHTML = "";
 
