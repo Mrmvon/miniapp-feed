@@ -277,9 +277,40 @@ header {
   overflow-wrap: anywhere;
 }
 
-.post-tag {
-  font-size: 12px;
-  color: #d5c8ff;
+/* VIDEO CONTROLS */
+.video-controls {
+  position: absolute;
+  z-index: 5;
+  right: 18px;
+  bottom: 165px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.video-control {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  background: rgba(0,0,0,.65);
+  color: white;
+  font-size: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.video-control:active {
+  transform: scale(.92);
+}
+
+.video-control:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .bottom-nav {
@@ -429,7 +460,7 @@ header {
 
 <body>
 
-<!-- 18+ AGE GATE -->
+<!-- AGE GATE -->
 <section class="age-gate" id="ageGate">
   <div class="age-card">
     <div class="age-logo">Tok<span>Star</span></div>
@@ -457,7 +488,7 @@ header {
   </div>
 </section>
 
-<!-- WEBSITE CONTENT -->
+<!-- WEBSITE -->
 <div id="siteContent">
 
 <header>
@@ -557,19 +588,103 @@ const feed = document.getElementById("feed");
 
 let creators = {};
 let allPosts = [];
+let soundEnabled = false;
 
+/* PICTURE-IN-PICTURE SUPPORT */
+function supportsPiP(video) {
+  return (
+    document.pictureInPictureEnabled === true &&
+    typeof video.requestPictureInPicture === "function" &&
+    !video.disablePictureInPicture
+  );
+}
+
+async function togglePiP(video, button) {
+  try {
+    if (document.pictureInPictureElement === video) {
+      await document.exitPictureInPicture();
+    } else {
+      await video.requestPictureInPicture();
+    }
+  } catch (error) {
+    console.warn("Picture-in-Picture unavailable:", error);
+  }
+}
+
+function updatePiPButton(button, video) {
+  if (!button || !video) return;
+
+  button.textContent =
+    document.pictureInPictureElement === video ? "▣" : "⧉";
+
+  button.title =
+    document.pictureInPictureElement === video
+      ? "Return to TokStar"
+      : "Picture-in-Picture";
+}
+
+document.addEventListener("enterpictureinpicture", event => {
+  document.querySelectorAll(".pip-button").forEach(button => {
+    const video = button.closest(".post")?.querySelector("video");
+    if (video === event.target) {
+      updatePiPButton(button, video);
+    }
+  });
+});
+
+document.addEventListener("leavepictureinpicture", event => {
+  document.querySelectorAll(".pip-button").forEach(button => {
+    const video = button.closest(".post")?.querySelector("video");
+    if (video === event.target) {
+      updatePiPButton(button, video);
+    }
+  });
+});
+
+/* VIDEO VISIBILITY */
 const videoObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     const video = entry.target;
 
     if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+      video.muted = !soundEnabled;
       video.play().catch(() => {});
-    } else {
+    } else if (document.pictureInPictureElement !== video) {
       video.pause();
     }
   });
 }, { threshold: [0, 0.6, 1] });
 
+/* SOUND */
+function updateSoundButtons() {
+  document.querySelectorAll(".sound-button").forEach(button => {
+    button.textContent = soundEnabled ? "🔊" : "🔇";
+    button.setAttribute(
+      "aria-label",
+      soundEnabled ? "Mute video" : "Turn video sound on"
+    );
+  });
+
+  document.querySelectorAll(".post video").forEach(video => {
+    video.muted = !soundEnabled;
+  });
+}
+
+function toggleSound(event) {
+  event.stopPropagation();
+
+  soundEnabled = !soundEnabled;
+  updateSoundButtons();
+
+  const article = event.currentTarget.closest(".post");
+  const video = article?.querySelector("video");
+
+  if (video && soundEnabled) {
+    video.play().catch(() => {});
+  }
+}
+
+/* CREATOR INFORMATION */
 function getCreator(username) {
   const creator = creators[username] || {};
 
@@ -605,6 +720,7 @@ function createAvatar(creator, className = "avatar") {
   return fallback;
 }
 
+/* CREATOR PROFILE */
 function openCreatorProfile(username) {
   const creator = getCreator(username);
 
@@ -638,6 +754,7 @@ function openCreatorProfile(username) {
         video.src = post.media_url + "?profile=1";
         video.muted = true;
         video.playsInline = true;
+        video.preload = "metadata";
         card.appendChild(video);
 
       } else {
@@ -659,6 +776,7 @@ document.getElementById("profileBack").addEventListener("click", () => {
   document.getElementById("profileScreen").classList.remove("open");
 });
 
+/* RENDER POSTS */
 function renderPost(post) {
   const creator = getCreator(post.creator_username);
 
@@ -680,15 +798,48 @@ function renderPost(post) {
 
   if (post.content_type === "video" && post.media_url) {
     const video = document.createElement("video");
+
     video.className = "post-media";
     video.src = post.media_url + "?v=1";
     video.autoplay = true;
-    video.muted = true;
+    video.muted = !soundEnabled;
     video.loop = true;
     video.playsInline = true;
     video.preload = "metadata";
 
-    article.appendChild(video);
+    const controls = document.createElement("div");
+    controls.className = "video-controls";
+
+    const soundButton = document.createElement("button");
+    soundButton.className = "video-control sound-button";
+    soundButton.type = "button";
+    soundButton.textContent = soundEnabled ? "🔊" : "🔇";
+    soundButton.setAttribute("aria-label", "Toggle video sound");
+    soundButton.addEventListener("click", toggleSound);
+
+    controls.appendChild(soundButton);
+
+    if (supportsPiP(video)) {
+      const pipButton = document.createElement("button");
+
+      pipButton.className = "video-control pip-button";
+      pipButton.type = "button";
+      pipButton.textContent = "⧉";
+      pipButton.title = "Picture-in-Picture";
+      pipButton.setAttribute(
+        "aria-label",
+        "Open Picture-in-Picture"
+      );
+
+      pipButton.addEventListener("click", event => {
+        event.stopPropagation();
+        togglePiP(video, pipButton);
+      });
+
+      controls.appendChild(pipButton);
+    }
+
+    article.append(video, controls);
     videoObserver.observe(video);
   }
 
@@ -726,6 +877,7 @@ function renderPost(post) {
   return article;
 }
 
+/* LOAD TOKSTAR */
 async function loadTokStar() {
   try {
     try {
@@ -786,6 +938,7 @@ async function loadTokStar() {
   }
 }
 
+/* FEED EVENTS */
 feed.addEventListener("click", event => {
   const creatorElement = event.target.closest(".creator");
 
@@ -804,7 +957,7 @@ document.querySelectorAll(".tab").forEach(tab => {
   });
 });
 
-/* Load posts only after age confirmation. */
+/* LOAD ONLY AFTER AGE CONFIRMATION */
 if (ageConfirmed) {
   loadTokStar();
 }
