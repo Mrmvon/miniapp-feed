@@ -31,6 +31,95 @@ html, body {
   overflow: hidden;
 }
 
+/* AGE GATE */
+.age-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background:
+    radial-gradient(circle at 50% 30%, #29213e, transparent 55%),
+    #08090d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.age-card {
+  width: 100%;
+  max-width: 390px;
+  text-align: center;
+  padding: 30px 22px;
+  background: #11131b;
+  border: 1px solid #302a42;
+  border-radius: 18px;
+}
+
+.age-logo {
+  font-size: 34px;
+  font-weight: 900;
+  margin-bottom: 28px;
+  letter-spacing: -1px;
+}
+
+.age-logo span {
+  color: var(--accent);
+}
+
+.age-number {
+  font-size: 58px;
+  font-weight: 900;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.age-card h1 {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.age-card p {
+  color: #aaaabd;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.age-button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 9px;
+}
+
+.age-yes {
+  background: var(--accent);
+  color: #08090d;
+}
+
+.age-no {
+  background: #252633;
+  color: white;
+}
+
+.age-warning {
+  display: none;
+  color: #ff9292;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 18px;
+}
+
+#siteContent {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
 header {
   position: fixed;
   top: 0;
@@ -340,6 +429,37 @@ header {
 
 <body>
 
+<!-- 18+ AGE GATE -->
+<section class="age-gate" id="ageGate">
+  <div class="age-card">
+    <div class="age-logo">Tok<span>Star</span></div>
+    <div class="age-number">18+</div>
+
+    <h1>Adults only</h1>
+
+    <p>
+      This website is intended for adults aged 18 and above.
+      By continuing, you confirm that you are at least 18 years old
+      and that accessing this content is lawful where you live.
+    </p>
+
+    <button class="age-button age-yes" id="ageYes">
+      I am 18 or older — Enter
+    </button>
+
+    <button class="age-button age-no" id="ageNo">
+      I am under 18 — Exit
+    </button>
+
+    <div class="age-warning" id="ageWarning">
+      Access denied. You must be at least 18 years old to enter TokStar.
+    </div>
+  </div>
+</section>
+
+<!-- WEBSITE CONTENT -->
+<div id="siteContent">
+
 <header>
   <div class="logo">Tok<span>Star</span></div>
 
@@ -387,7 +507,49 @@ header {
   </div>
 </nav>
 
+</div>
+
 <script>
+/* AGE GATE */
+const ageGate = document.getElementById("ageGate");
+const siteContent = document.getElementById("siteContent");
+const ageWarning = document.getElementById("ageWarning");
+
+const AGE_KEY = "tokstar_age_confirmed_v1";
+
+function enterTokStar() {
+  try {
+    localStorage.setItem(AGE_KEY, "yes");
+  } catch (error) {
+    console.warn("Age confirmation could not be saved.");
+  }
+
+  ageGate.style.display = "none";
+  siteContent.style.display = "block";
+
+  loadTokStar();
+}
+
+document.getElementById("ageYes").addEventListener("click", enterTokStar);
+
+document.getElementById("ageNo").addEventListener("click", () => {
+  ageWarning.style.display = "block";
+});
+
+let ageConfirmed = false;
+
+try {
+  ageConfirmed = localStorage.getItem(AGE_KEY) === "yes";
+} catch (error) {
+  ageConfirmed = false;
+}
+
+if (ageConfirmed) {
+  ageGate.style.display = "none";
+  siteContent.style.display = "block";
+}
+
+/* TOKSTAR FEED */
 const API_URL =
   "https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
 
@@ -566,7 +728,6 @@ function renderPost(post) {
 
 async function loadTokStar() {
   try {
-    // Load optional creator information such as avatars.
     try {
       const creatorResponse = await fetch("./creators.json");
 
@@ -578,7 +739,6 @@ async function loadTokStar() {
       console.log("Optional creator profiles unavailable.");
     }
 
-    // Load posts and creator details from Cloudflare.
     const response = await fetch(API_URL + "?refresh=" + Date.now(), {
       cache: "no-store"
     });
@@ -595,7 +755,6 @@ async function loadTokStar() {
 
     allPosts = data.posts;
 
-    // API information takes priority over local creator information.
     allPosts.forEach(post => {
       const username = post.creator_username;
       const existing = creators[username] || {};
@@ -627,7 +786,6 @@ async function loadTokStar() {
   }
 }
 
-// Open creator profiles.
 feed.addEventListener("click", event => {
   const creatorElement = event.target.closest(".creator");
 
@@ -636,7 +794,6 @@ feed.addEventListener("click", event => {
   }
 });
 
-// Header tabs remain visual navigation for now.
 document.querySelectorAll(".tab").forEach(tab => {
   tab.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach(item => {
@@ -647,7 +804,10 @@ document.querySelectorAll(".tab").forEach(tab => {
   });
 });
 
-loadTokStar();
+/* Load posts only after age confirmation. */
+if (ageConfirmed) {
+  loadTokStar();
+}
 </script>
 
 </body>
