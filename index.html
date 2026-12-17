@@ -11,7 +11,7 @@
 :root {
   --bg: #08090d;
   --panel: #11131b;
-  --text: #ffffff;
+  --text: #fff;
   --muted: #999baa;
   --accent: #a78bfa;
 }
@@ -100,6 +100,13 @@ header {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  background: #171923;
+}
+
+.post.text-only {
+  background:
+    radial-gradient(circle at 75% 25%, #393052 0, transparent 45%),
+    linear-gradient(145deg, #171923, #08090d);
 }
 
 .post::after {
@@ -108,10 +115,10 @@ header {
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(0,0,0,.15),
-    transparent 35%,
-    rgba(0,0,0,.2) 55%,
-    rgba(0,0,0,.88)
+    rgba(0,0,0,.18),
+    transparent 30%,
+    rgba(0,0,0,.25) 55%,
+    rgba(0,0,0,.9)
   );
   pointer-events: none;
 }
@@ -124,19 +131,40 @@ header {
   bottom: 94px;
 }
 
+.media-label {
+  display: inline-block;
+  padding: 5px 9px;
+  margin-bottom: 10px;
+  border-radius: 20px;
+  background: rgba(0,0,0,.5);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
 .creator {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 13px;
+  cursor: pointer;
+  width: fit-content;
 }
 
-.avatar {
+.avatar, .avatar-fallback {
   width: 42px;
   height: 42px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--accent);
+  background: #292438;
+}
+
+.avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: white;
 }
 
 .creator-name {
@@ -156,21 +184,13 @@ header {
   max-width: 550px;
   margin-bottom: 12px;
   text-shadow: 0 1px 5px #000;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .post-tag {
   font-size: 12px;
   color: #d5c8ff;
-}
-
-.media-label {
-  display: inline-block;
-  padding: 5px 9px;
-  margin-bottom: 10px;
-  border-radius: 20px;
-  background: rgba(0,0,0,.45);
-  font-size: 10px;
-  letter-spacing: 1px;
 }
 
 .bottom-nav {
@@ -209,19 +229,6 @@ header {
   color: var(--muted);
 }
 
-@media (min-width: 700px) {
-  .post {
-    max-width: 600px;
-    margin: auto;
-  }
-  .bottom-nav {
-    max-width: 600px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-}
-/* CREATOR PROFILE */
-
 .profile-screen {
   display: none;
   position: fixed;
@@ -248,6 +255,7 @@ header {
   object-fit: cover;
   border: 3px solid var(--accent);
   margin-bottom: 15px;
+  background: #292438;
 }
 
 .profile-name {
@@ -286,9 +294,11 @@ header {
   background: var(--panel);
   border-radius: 10px;
   overflow: hidden;
+  position: relative;
 }
 
-.profile-post-card img {
+.profile-post-card img,
+.profile-post-card video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -306,6 +316,25 @@ header {
   padding: 10px 16px;
   font-size: 14px;
 }
+
+.loading {
+  padding: 150px 25px;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (min-width: 700px) {
+  .post {
+    max-width: 600px;
+    margin: auto;
+  }
+
+  .bottom-nav {
+    max-width: 600px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
 </style>
 </head>
 
@@ -313,6 +342,7 @@ header {
 
 <header>
   <div class="logo">Tok<span>Star</span></div>
+
   <div class="tabs">
     <div class="tab">Following</div>
     <div class="tab active">For You</div>
@@ -321,83 +351,9 @@ header {
 </header>
 
 <main class="feed" id="feed">
-
-  <article class="post">
-    <img class="post-media"
-      src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200"
-      alt="Mountain landscape">
-
-    <div class="post-content">
-      <div class="media-label">PHOTO</div>
-      <div class="creator">
-        <img class="avatar"
-          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
-          alt="">
-        <div>
-          <div class="creator-name">Amara James</div>
-          <div class="creator-handle">@amarajames</div>
-        </div>
-      </div>
-      <p class="post-text">
-        Sometimes the best thing you can do is step away,
-        breathe, and appreciate the world around you.
-      </p>
-      <div class="post-tag">#Nature #Life #TokStar</div>
-    </div>
-  </article>
-
-  <article class="post">
-    <video class="post-media" autoplay muted loop playsinline
-      poster="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200">
-      <source
-        src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-        type="video/mp4">
-    </video>
-
-    <div class="post-content">
-      <div class="media-label">VIDEO</div>
-      <div class="creator">
-        <img class="avatar"
-          src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100"
-          alt="">
-        <div>
-          <div class="creator-name">Daniel Cole</div>
-          <div class="creator-handle">@danielcole</div>
-        </div>
-      </div>
-      <p class="post-text">
-        Find beauty in the little things. Every day
-        gives us another reason to keep moving.
-      </p>
-      <div class="post-tag">#Photography #DailyMoments</div>
-    </div>
-  </article>
-
-  <article class="post">
-    <img class="post-media"
-      src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1200"
-      alt="Ocean waves">
-
-    <div class="post-content">
-      <div class="media-label">PHOTO</div>
-      <div class="creator">
-        <img class="avatar"
-          src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=100"
-          alt="">
-        <div>
-          <div class="creator-name">Nora Williams</div>
-          <div class="creator-handle">@noraw</div>
-        </div>
-      </div>
-      <p class="post-text">
-        A quiet mind and a peaceful heart.
-        That's a beautiful kind of success.
-      </p>
-      <div class="post-tag">#Peace #Lifestyle #TokStar</div>
-    </div>
-  </article>
-
+  <div class="loading">Loading TokStar...</div>
 </main>
+
 <section class="profile-screen" id="profileScreen">
   <button class="profile-back" id="profileBack">← Back</button>
 
@@ -432,21 +388,14 @@ header {
 </nav>
 
 <script>
+const API_URL =
+  "https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
+
 const feed = document.getElementById("feed");
-const tabs = document.querySelectorAll(".tab");
-const posts = document.querySelectorAll(".post");
 
-tabs.forEach(tab => {
-  tab.addEventListener("click", () => {
-    tabs.forEach(item => item.classList.remove("active"));
-    tab.classList.add("active");
+let creators = {};
+let allPosts = [];
 
-    // Feed sections will be connected to real content
-    // in a later development stage.
-  });
-});
-
-// Pause videos when they are outside the visible feed.
 const videoObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     const video = entry.target;
@@ -459,48 +408,78 @@ const videoObserver = new IntersectionObserver(entries => {
   });
 }, { threshold: [0, 0.6, 1] });
 
-document.querySelectorAll("video").forEach(video => {
-  videoObserver.observe(video);
-});
-// CREATOR PROFILE FUNCTIONALITY
+function getCreator(username) {
+  const creator = creators[username] || {};
 
-let creators = {};
+  return {
+    username,
+    name: creator.name || creator.display_name || username,
+    handle: creator.handle || "@" + username,
+    avatar: creator.avatar || "",
+    bio: creator.bio || ""
+  };
+}
+
+function createAvatar(creator, className = "avatar") {
+  if (creator.avatar) {
+    const img = document.createElement("img");
+    img.className = className;
+    img.src = creator.avatar;
+    img.alt = creator.name;
+    img.onerror = () => {
+      const fallback = document.createElement("div");
+      fallback.className = "avatar-fallback";
+      fallback.textContent = creator.name.charAt(0).toUpperCase();
+      img.replaceWith(fallback);
+    };
+    return img;
+  }
+
+  const fallback = document.createElement("div");
+  fallback.className = "avatar-fallback";
+  fallback.textContent = creator.name.charAt(0).toUpperCase();
+  return fallback;
+}
 
 function openCreatorProfile(username) {
-  const creator = creators[username];
-  if (!creator) return;
+  const creator = getCreator(username);
 
-  document.getElementById("profileAvatar").src = creator.avatar;
+  document.getElementById("profileAvatar").src = creator.avatar || "";
   document.getElementById("profileName").textContent = creator.name;
   document.getElementById("profileHandle").textContent = creator.handle;
   document.getElementById("profileBio").textContent = creator.bio;
 
-  const creatorPosts = [...document.querySelectorAll(".post")].filter(post =>
-    post.querySelector(".creator-handle")?.textContent.trim() === creator.handle
-  );
-
   const profilePosts = document.getElementById("profilePosts");
   profilePosts.innerHTML = "";
 
-  creatorPosts.forEach(post => {
-    const media = post.querySelector(".post-media");
-    const card = document.createElement("div");
-    card.className = "profile-post-card";
+  allPosts
+    .filter(post => post.creator_username === username)
+    .forEach(post => {
+      const card = document.createElement("div");
+      card.className = "profile-post-card";
 
-    if (media?.tagName === "VIDEO") {
-      const poster = document.createElement("img");
-      poster.src = media.poster || "";
-      poster.alt = "Video post";
-      card.appendChild(poster);
-    } else if (media) {
-      const img = document.createElement("img");
-      img.src = media.src;
-      img.alt = "Creator post";
-      card.appendChild(img);
-    }
+      if (post.content_type === "image" && post.media_url) {
+        const img = document.createElement("img");
+        img.src = post.media_url + "?profile=1";
+        img.alt = post.text_content || "Post image";
+        card.appendChild(img);
+      } else if (post.content_type === "video" && post.media_url) {
+        const video = document.createElement("video");
+        video.src = post.media_url + "?profile=1";
+        video.muted = true;
+        video.playsInline = true;
+        card.appendChild(video);
+      } else {
+        card.style.display = "flex";
+        card.style.alignItems = "center";
+        card.style.justifyContent = "center";
+        card.style.padding = "12px";
+        card.style.color = "#ddd";
+        card.textContent = post.text_content || "Text post";
+      }
 
-    profilePosts.appendChild(card);
-  });
+      profilePosts.appendChild(card);
+    });
 
   document.getElementById("profileScreen").classList.add("open");
 }
@@ -509,220 +488,147 @@ document.getElementById("profileBack").addEventListener("click", () => {
   document.getElementById("profileScreen").classList.remove("open");
 });
 
-// LOAD POSTS FROM JSON
-async function loadPosts() {
-  const feed = document.getElementById("feed");
+function renderPost(post) {
+  const creator = getCreator(post.creator_username);
 
+  const article = document.createElement("article");
+  article.className = "post";
+  article.dataset.creator = post.creator_username;
+
+  if (post.content_type === "text") {
+    article.classList.add("text-only");
+  }
+
+  if (post.content_type === "image" && post.media_url) {
+    const image = document.createElement("img");
+    image.className = "post-media";
+    image.src = post.media_url + "?v=1";
+    image.alt = post.text_content || "TokStar image";
+    article.appendChild(image);
+  }
+
+  if (post.content_type === "video" && post.media_url) {
+    const video = document.createElement("video");
+    video.className = "post-media";
+    video.src = post.media_url + "?v=1";
+    video.autoplay = true;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+
+    article.appendChild(video);
+    videoObserver.observe(video);
+  }
+
+  const content = document.createElement("div");
+  content.className = "post-content";
+
+  const label = document.createElement("div");
+  label.className = "media-label";
+  label.textContent = post.content_type.toUpperCase();
+
+  const creatorBox = document.createElement("div");
+  creatorBox.className = "creator";
+  creatorBox.dataset.creator = post.creator_username;
+
+  const creatorInfo = document.createElement("div");
+
+  const name = document.createElement("div");
+  name.className = "creator-name";
+  name.textContent = creator.name;
+
+  const handle = document.createElement("div");
+  handle.className = "creator-handle";
+  handle.textContent = creator.handle;
+
+  creatorInfo.append(name, handle);
+  creatorBox.append(createAvatar(creator), creatorInfo);
+
+  const caption = document.createElement("p");
+  caption.className = "post-text";
+  caption.textContent = post.text_content || "";
+
+  content.append(label, creatorBox, caption);
+
+  article.appendChild(content);
+
+  return article;
+}
+
+async function loadTokStar() {
   try {
-    const response = await fetch("./posts.json");
+    // Load creator profile information where available.
+    try {
+      const creatorResponse = await fetch("./creators.json");
+
+      if (creatorResponse.ok) {
+        const creatorData = await creatorResponse.json();
+        creators = creatorData.creators || {};
+      }
+    } catch (error) {
+      console.log("Using default creator profiles.");
+    }
+
+    // Load live posts from Cloudflare.
+    const response = await fetch(API_URL + "?refresh=" + Date.now(), {
+      cache: "no-store"
+    });
 
     if (!response.ok) {
-      throw new Error("Could not load posts");
+      throw new Error("Could not connect to TokStar.");
     }
 
     const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.posts)) {
+      throw new Error("Invalid posts response.");
+    }
+
+    allPosts = data.posts;
 
     feed.innerHTML = "";
 
-    data.posts
-      .filter(post => post.published === true)
-      .forEach(post => {
-        const creator = creators[post.creator];
-        if (!creator) return;
-
-        const article = document.createElement("article");
-        article.className = "post";
-
-        const creatorBox = document.createElement("div");
-        creatorBox.className = "creator";
-        creatorBox.dataset.creator = post.creator;
-
-        const avatar = document.createElement("img");
-        avatar.src = creator.avatar;
-        avatar.alt = creator.name;
-
-        const creatorInfo = document.createElement("div");
-
-        const creatorName = document.createElement("div");
-        creatorName.className = "creator-name";
-        creatorName.textContent = creator.name;
-
-        const creatorHandle = document.createElement("div");
-        creatorHandle.className = "creator-handle";
-        creatorHandle.textContent = creator.handle;
-
-        creatorInfo.append(creatorName, creatorHandle);
-        creatorBox.append(avatar, creatorInfo);
-
-        const caption = document.createElement("p");
-        caption.className = "post-caption";
-        caption.textContent = post.caption;
-
-        article.append(creatorBox, caption);
-
-        if (post.type === "video") {
-          const video = document.createElement("video");
-          video.className = "post-media";
-          video.src = post.media;
-          video.poster = post.thumbnail || "";
-          video.autoplay = true;
-          video.muted = true;
-          video.loop = true;
-          video.playsInline = true;
-
-          article.appendChild(video);
-          videoObserver.observe(video);
-        } else if (post.type === "image") {
-          const image = document.createElement("img");
-          image.className = "post-media";
-          image.src = post.media;
-          image.alt = post.caption;
-
-          article.appendChild(image);
-        }
-
-        feed.appendChild(article);
-      });
-
-  } catch (error) {
-    feed.textContent = "Unable to load posts. Please try again later.";
-    console.error(error);
-  }
-}
-
-// OPEN CREATOR PROFILES FROM DYNAMIC POSTS
-document.getElementById("feed").addEventListener("click", event => {
-  const creatorElement = event.target.closest(".creator");
-  if (!creatorElement) return;
-
-  openCreatorProfile(creatorElement.dataset.creator);
-});
-
-loadPosts();
-
-
-document.getElementById("profileBack").addEventListener("click", () => {
-  document.getElementById("profileScreen").classList.remove("open");
-});
-
-// LOAD POSTS FROM JSON
-async function loadPosts() {
-  const feed = document.getElementById("feed");
-
-  try {
-    const response = await fetch("./posts.json");
-
-    if (!response.ok) {
-      throw new Error("Could not load posts");
+    if (allPosts.length === 0) {
+      feed.innerHTML =
+        '<div class="empty-state">No posts published yet.</div>';
+      return;
     }
 
-    const data = await response.json();
-
-    feed.innerHTML = "";
-
-    data.posts
-      .filter(post => post.published === true)
-      .forEach(post => {
-        const creator = creators[post.creator];
-        if (!creator) return;
-
-        const article = document.createElement("article");
-        article.className = "post";
-
-        const creatorBox = document.createElement("div");
-        creatorBox.className = "creator";
-        creatorBox.dataset.creator = post.creator;
-
-        const avatar = document.createElement("img");
-avatar.className = "avatar";
-avatar.src = creator.avatar;
-avatar.alt = creator.name;
-
-        const creatorInfo = document.createElement("div");
-
-        const creatorName = document.createElement("div");
-        creatorName.className = "creator-name";
-        creatorName.textContent = creator.name;
-
-        const creatorHandle = document.createElement("div");
-        creatorHandle.className = "creator-handle";
-        creatorHandle.textContent = creator.handle;
-
-        creatorInfo.append(creatorName, creatorHandle);
-creatorBox.append(avatar, creatorInfo);
-
-const caption = document.createElement("p");
-caption.className = "post-caption";
-caption.textContent = post.caption;
-
-const postContent = document.createElement("div");
-postContent.className = "post-content";
-
-postContent.append(creatorBox, caption);
-article.appendChild(postContent);
-
-        if (post.type === "video") {
-          const video = document.createElement("video");
-          video.className = "post-media";
-          video.src = post.media;
-          video.poster = post.thumbnail || "";
-          video.autoplay = true;
-          video.muted = true;
-          video.loop = true;
-          video.playsInline = true;
-
-          article.appendChild(video);
-          videoObserver.observe(video);
-        } else if (post.type === "image") {
-          const image = document.createElement("img");
-          image.className = "post-media";
-          image.src = post.media;
-          image.alt = post.caption;
-
-          article.appendChild(image);
-        }
-
-        feed.appendChild(article);
-      });
+    allPosts.forEach(post => {
+      feed.appendChild(renderPost(post));
+    });
 
   } catch (error) {
-    feed.textContent = "Unable to load posts. Please try again later.";
-    console.error(error);
+    console.error("TokStar loading error:", error);
+
+    feed.innerHTML =
+      '<div class="empty-state">Unable to load TokStar posts. Please try again later.</div>';
   }
 }
 
-// OPEN CREATOR PROFILES FROM DYNAMIC POSTS
-document.getElementById("feed").addEventListener("click", event => {
+// Open creator profiles.
+feed.addEventListener("click", event => {
   const creatorElement = event.target.closest(".creator");
-  if (!creatorElement) return;
 
-  openCreatorProfile(creatorElement.dataset.creator);
+  if (creatorElement) {
+    openCreatorProfile(creatorElement.dataset.creator);
+  }
 });
 
-// LOAD CREATORS AND POSTS
-async function initializeTokStar() {
-  try {
-    const response = await fetch("./creators.json");
+// Header tabs remain visual navigation for now.
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(item => {
+      item.classList.remove("active");
+    });
 
-    if (!response.ok) {
-      throw new Error("Could not load creators");
-    }
+    tab.classList.add("active");
+  });
+});
 
-    const data = await response.json();
-    creators = data.creators;
-
-    await loadPosts();
-
-  } catch (error) {
-    document.getElementById("feed").textContent =
-      "Unable to load TokStar content. Please try again later.";
-
-    console.error(error);
-  }
-}
-
-initializeTokStar();
-
+loadTokStar();
 </script>
+
 </body>
 </html>
