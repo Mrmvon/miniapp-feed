@@ -367,6 +367,9 @@
   </div>
 
   <script>
+    const VIDEOS_JSON_URL = "./videos.json";
+    const APPS_JSON_URL = "./apps.json";
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isInTelegram = Boolean(tg && tg.initData && tg.initData.length > 0);
 
@@ -422,14 +425,13 @@
       }, 2200);
     }
 
-    // Set mediaType to "video" or "gif" + mediaUrl to render real media.
-    // Falls back to the animated HTML5 canvas if mediaUrl is empty or fails to load.
+    // Fallback reels if videos.json fails or is empty
     const REELS = [
       {
         id: "reel-1",
         tab: "foryou",
-        mediaType: "canvas", // "video" | "gif" | "canvas"
-        mediaUrl: "",       // e.g. "./media/reel-1.mp4"
+        mediaType: "canvas",
+        mediaUrl: "",
         poster: "",
         sceneType: "neon-pulse",
         accent: "#fe2c55",
@@ -446,87 +448,11 @@
         ctaLabel: "Play StarQuest Mini App",
         commissionBadge: "25% Stars RevShare",
         affiliateUrl: "https://t.me/ExampleStarQuestBot/app?startapp=ref_tokstar_01",
-        comments: [
-          { author: "@tunde_builds", text: "Hit 42 combo on stage 3—super smooth inside Telegram!", time: "4m ago" },
-          { author: "@ada_plays", text: "Love that it opens right inside chat without extra downloads.", time: "19m ago" }
-        ]
-      },
-      {
-        id: "reel-2",
-        tab: "foryou",
-        mediaType: "canvas", // "video" | "gif" | "canvas"
-        mediaUrl: "",       // e.g. "./media/reel-2.gif"
-        poster: "",
-        sceneType: "ai-aurora",
-        accent: "#a855f7",
-        secondary: "#38bdf8",
-        creator: "@promptcraft_ai",
-        creatorName: "PromptCraft Labs",
-        following: true,
-        caption: "Turn raw ideas into studio storyboards, voiceovers, and cover art in 8 seconds flat.",
-        hashtags: ["#AITools", "#CreatorKit", "#TelegramStars"],
-        audioTitle: "Aurora Drift — Ambient Lo-Fi",
-        likes: 22410,
-        liked: true,
-        bookmarked: true,
-        ctaLabel: "Launch PromptCraft AI",
-        commissionBadge: "30% Stars RevShare",
-        affiliateUrl: "https://t.me/ExamplePromptCraftBot/app?startapp=ref_tokstar_02",
-        comments: [
-          { author: "@kemi_design", text: "The vertical poster presets save me hours every week.", time: "12m ago" }
-        ]
-      },
-      {
-        id: "reel-3",
-        tab: "affiliate",
-        mediaType: "canvas",
-        mediaUrl: "",
-        poster: "",
-        sceneType: "star-vault",
-        accent: "#f59e0b",
-        secondary: "#fde047",
-        creator: "@earnstars_hub",
-        creatorName: "Stars Partner Spotlight",
-        following: false,
-        caption: "Curated affiliate Mini Apps with instant Star attribution. Discover high-retention apps your audience actually uses.",
-        hashtags: ["#EarnStars", "#AffiliateHub", "#Monetize"],
-        audioTitle: "Golden Horizon — Chill Hop Beat",
-        likes: 9640,
-        liked: false,
-        bookmarked: false,
-        ctaLabel: "Explore Featured Star App",
-        commissionBadge: "35% Stars RevShare",
-        affiliateUrl: "https://t.me/ExampleStarsVaultBot/app?startapp=ref_tokstar_03",
-        comments: [
-          { author: "@chidi_dev", text: "Grouping apps by category makes conversion way better than random links.", time: "1h ago" }
-        ]
-      },
-      {
-        id: "reel-4",
-        tab: "following",
-        mediaType: "canvas",
-        mediaUrl: "",
-        poster: "",
-        sceneType: "orbit-grid",
-        accent: "#10b981",
-        secondary: "#34d399",
-        creator: "@pulse_utilities",
-        creatorName: "Pulse Media Tools",
-        following: true,
-        caption: "Compress heavy clips, trim reels, and export crisp vertical frames straight from your phone.",
-        hashtags: ["#MobileEditing", "#ShortVideo", "#Utilities"],
-        audioTitle: "Midnight Grid — Electro Groove",
-        likes: 7310,
-        liked: false,
-        bookmarked: false,
-        ctaLabel: "Open Pulse Media Tool",
-        commissionBadge: "20% Stars RevShare",
-        affiliateUrl: "https://t.me/ExamplePulseToolBot/app?startapp=ref_tokstar_04",
-        comments: [
-          { author: "@zainab_vids", text: "Super handy when prepping clips on mobile.", time: "2h ago" }
-        ]
+        comments: []
       }
     ];
+
+    let APPS = [];
 
     const state = {
       activeTab: "foryou",
@@ -537,6 +463,82 @@
     };
 
     const canvasControllers = new Map();
+
+    function resolveRepoUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== "string") return "";
+      const trimmed = rawUrl.trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "./" + trimmed.replace(/^\/+/, "");
+    }
+
+    function normalizeVideoReel(item, index, defaultApp) {
+      const resolvedUrl = resolveRepoUrl(item.url || item.mediaUrl || item.video_url || "");
+      const lower = resolvedUrl.toLowerCase();
+      const mediaType = lower.endsWith(".gif") ? "gif" : resolvedUrl ? "video" : "canvas";
+      const affiliateUrl =
+        (item.affiliate_url && item.affiliate_url.trim()) ||
+        (defaultApp && defaultApp.url) ||
+        "https://t.me/";
+      const ctaLabel = defaultApp?.name
+        ? `${defaultApp.icon || "★"} ${defaultApp.name}`
+        : item.title || "Open Mini App";
+      const commissionBadge = defaultApp?.stars_rate || "Stars RevShare";
+
+      return {
+        id: `vid-${item.id ?? index + 1}`,
+        tab: index === 0 ? "foryou" : "affiliate",
+        mediaType,
+        mediaUrl: resolvedUrl,
+        poster: resolveRepoUrl(item.poster || item.thumb || ""),
+        sceneType: index % 2 === 0 ? "neon-pulse" : "ai-aurora",
+        accent: index % 2 === 0 ? "#fe2c55" : "#a855f7",
+        secondary: index % 2 === 0 ? "#25f4ee" : "#38bdf8",
+        creator: defaultApp?.name ? `@${defaultApp.name.toLowerCase().replace(/\s+/g, "_")}` : "@telegram_bot",
+        creatorName: item.title || defaultApp?.name || "Bot Clip",
+        following: false,
+        caption: item.caption || item.title || "",
+        hashtags: defaultApp?.category ? [`#${defaultApp.category}`, "#TelegramBot"] : ["#TelegramBot"],
+        audioTitle: item.filename || "Original Audio",
+        likes: Number(defaultApp?.clicks) || 0,
+        liked: false,
+        bookmarked: false,
+        ctaLabel,
+        commissionBadge,
+        affiliateUrl,
+        comments: []
+      };
+    }
+
+    async function loadBotFeeds() {
+      let apps = [];
+      try {
+        const appsRes = await fetch(`${APPS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (appsRes.ok) {
+          const appsData = await appsRes.json();
+          apps = Array.isArray(appsData) ? appsData : appsData.apps || [];
+          APPS = apps;
+        }
+      } catch (err) {
+        console.warn("apps.json fetch failed:", err);
+      }
+
+      const defaultApp = apps.find((a) => a.featured) || apps[0] || null;
+
+      try {
+        const vidRes = await fetch(`${VIDEOS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!vidRes.ok) throw new Error(`HTTP ${vidRes.status}`);
+        const vidData = await vidRes.json();
+        const videos = Array.isArray(vidData) ? vidData : vidData.videos || [];
+        if (videos.length) {
+          const normalized = videos.map((v, i) => normalizeVideoReel(v, i, defaultApp));
+          REELS.splice(0, REELS.length, ...normalized);
+          state.activeReelId = REELS[0].id;
+        }
+      } catch (err) {
+        console.warn("videos.json fetch failed, keeping fallback REELS:", err);
+      }
+    }
 
     function formatCount(num) {
       if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
@@ -1123,17 +1125,22 @@
       }
 
       if (target === "create") {
-        openSheet(
-          "Promote an Affiliate Mini App",
-          `
-          <div class="space-y-3 text-xs text-white/80">
-            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-              <div class="font-bold text-white text-sm">Earn Telegram Stars Commissions</div>
-              <p>Generate official referral links in Telegram under <span class="text-amber-300 font-semibold">Settings &gt; My Stars &gt; Earn Stars</span>, then attach them to vertical clips so users can launch directly inside Telegram.</p>
-            </div>
-            <div class="space-y-2">
-              ${REELS.map(
-                (r) => `
+        const appsHtml = APPS.length
+          ? APPS.map(
+              (a) => `
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-semibold text-white truncate">${escapeHtml(a.icon || "★")} ${escapeHtml(a.name)}</div>
+                    <div class="text-[11px] text-amber-300">${escapeHtml(a.stars_rate || "Stars")} • ${escapeHtml(a.category || "Mini App")}</div>
+                  </div>
+                  <button onclick="copyToClipboard('${escapeHtml(a.url || "")}')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0">
+                    Copy Link
+                  </button>
+                </div>
+              `
+            ).join("")
+          : REELS.map(
+              (r) => `
                 <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="font-semibold text-white truncate">${escapeHtml(r.ctaLabel)}</div>
@@ -1144,8 +1151,17 @@
                   </button>
                 </div>
               `
-              ).join("")}
+            ).join("");
+
+        openSheet(
+          "Promote an Affiliate Mini App",
+          `
+          <div class="space-y-3 text-xs text-white/80">
+            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+              <div class="font-bold text-white text-sm">Earn Telegram Stars Commissions</div>
+              <p>Apps are loaded from <span class="text-amber-300 font-semibold">apps.json</span> and attached to your bot's <span class="text-amber-300 font-semibold">videos.json</span> feed.</p>
             </div>
+            <div class="space-y-2">${appsHtml}</div>
           </div>
           `
         );
@@ -1468,8 +1484,9 @@
       });
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       initTelegramSdk();
+      await loadBotFeeds();
       renderFeed();
     });
   </script>
