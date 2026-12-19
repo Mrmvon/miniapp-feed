@@ -1,5 +1,3 @@
-pkg install -y nano && nano ~/affiliate_hub/index.html
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -70,15 +68,17 @@ pkg install -y nano && nano ~/affiliate_hub/index.html
       background: #07080c;
     }
 
-    .reel-canvas {
+    .reel-canvas,
+    .reel-media {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
     }
 
-    /* Subtle dark gradients for crisp text legibility over animated canvases */
+    /* Subtle dark gradients for crisp text legibility over media/canvases */
     .scrim-top {
       position: absolute;
       top: 0;
@@ -168,15 +168,7 @@ pkg install -y nano && nano ~/affiliate_hub/index.html
 
     .drawer-panel {
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }img, video {
-  max-width: 100%;
-  height: auto;
-}
-
-img[src$=".gif"] {
-  max-width: 100%;
-  height: auto;
-}
+    }
   </style>
 </head>
 <body class="bg-[#07080c] text-white antialiased">
@@ -218,7 +210,7 @@ img[src$=".gif"] {
           </button>
         </nav>
 
-        <!-- Right quick filter / mute toggle -->
+        <!-- Right quick filter / motion toggle -->
         <button
           id="btnSoundToggle"
           onclick="toggleSoundHint()"
@@ -232,7 +224,7 @@ img[src$=".gif"] {
       </div>
     </header>
 
-    <!-- Toast / Status Banner (replaces alert/confirm) -->
+    <!-- Toast / Status Banner -->
     <div
       id="toastBanner"
       class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900/95 border border-white/15 text-xs font-medium text-white shadow-xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-200 -translate-y-2"
@@ -304,7 +296,6 @@ img[src$=".gif"] {
         id="commentPanel"
         class="drawer-panel relative z-10 w-full max-h-[76vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full"
       >
-        <!-- Drag Handle & Header -->
         <div class="pt-3 pb-3 px-4 border-b border-white/10 flex items-center justify-between">
           <div class="w-8"></div>
           <div class="flex flex-col items-center">
@@ -322,10 +313,8 @@ img[src$=".gif"] {
           </button>
         </div>
 
-        <!-- Comment List -->
         <div id="commentList" class="flex-1 overflow-y-auto px-4 py-3 space-y-3.5"></div>
 
-        <!-- Live Comment Input Form -->
         <form id="commentForm" onsubmit="submitComment(event)" class="p-3 pb-5 border-t border-white/10 bg-[#10131c] flex items-center gap-2">
           <input
             id="commentInput"
@@ -378,20 +367,6 @@ img[src$=".gif"] {
   </div>
 
   <script>
-    /**
-     * =========================================================================
-     * TokStar Vertical Short-Video Feed Mini App
-     * =========================================================================
-     * Architecture & State:
-     * 1. Telegram WebApp SDK integration with graceful browser fallback mode.
-     * 2. Vertical snap-scroll feed with IntersectionObserver to drive active
-     *    HTML5 canvas animations and pause off-screen scenes for performance.
-     * 3. Interactive per-reel state: play/pause toggle, double-tap heart burst,
-     *    like counter, live comments drawer, bookmark/save, native/clipboard
-     *    sharing, and Telegram Stars affiliate CTA launch.
-     */
-
-    // --- Telegram WebApp SDK Initialization & Fallback ---
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isInTelegram = Boolean(tg && tg.initData && tg.initData.length > 0);
 
@@ -400,12 +375,8 @@ img[src$=".gif"] {
         if (tg) {
           tg.ready();
           tg.expand();
-          if (typeof tg.setHeaderColor === "function") {
-            tg.setHeaderColor("#07080c");
-          }
-          if (typeof tg.setBackgroundColor === "function") {
-            tg.setBackgroundColor("#07080c");
-          }
+          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#07080c");
+          if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#07080c");
         }
       } catch (err) {
         console.warn("Telegram WebApp SDK fallback active:", err);
@@ -429,18 +400,13 @@ img[src$=".gif"] {
     function triggerHaptic(type = "light") {
       try {
         if (tg && tg.HapticFeedback) {
-          if (type === "selection") {
-            tg.HapticFeedback.selectionChanged();
-          } else if (type === "success") {
-            tg.HapticFeedback.notificationOccurred("success");
-          } else {
-            tg.HapticFeedback.impactOccurred(type);
-          }
+          if (type === "selection") tg.HapticFeedback.selectionChanged();
+          else if (type === "success") tg.HapticFeedback.notificationOccurred("success");
+          else tg.HapticFeedback.impactOccurred(type);
         }
       } catch (_) {}
     }
 
-    // --- Toast Notification Helper ---
     let toastTimer = null;
     function showToast(message) {
       const banner = document.getElementById("toastBanner");
@@ -456,11 +422,15 @@ img[src$=".gif"] {
       }, 2200);
     }
 
-    // --- Feed Data (Curated Short Scenes + Star Affiliate Mini Apps) ---
+    // Set mediaType to "video" or "gif" + mediaUrl to render real media.
+    // Falls back to the animated HTML5 canvas if mediaUrl is empty or fails to load.
     const REELS = [
       {
         id: "reel-1",
         tab: "foryou",
+        mediaType: "canvas", // "video" | "gif" | "canvas"
+        mediaUrl: "",       // e.g. "./media/reel-1.mp4"
+        poster: "",
         sceneType: "neon-pulse",
         accent: "#fe2c55",
         secondary: "#25f4ee",
@@ -484,6 +454,9 @@ img[src$=".gif"] {
       {
         id: "reel-2",
         tab: "foryou",
+        mediaType: "canvas", // "video" | "gif" | "canvas"
+        mediaUrl: "",       // e.g. "./media/reel-2.gif"
+        poster: "",
         sceneType: "ai-aurora",
         accent: "#a855f7",
         secondary: "#38bdf8",
@@ -506,6 +479,9 @@ img[src$=".gif"] {
       {
         id: "reel-3",
         tab: "affiliate",
+        mediaType: "canvas",
+        mediaUrl: "",
+        poster: "",
         sceneType: "star-vault",
         accent: "#f59e0b",
         secondary: "#fde047",
@@ -528,6 +504,9 @@ img[src$=".gif"] {
       {
         id: "reel-4",
         tab: "following",
+        mediaType: "canvas",
+        mediaUrl: "",
+        poster: "",
         sceneType: "orbit-grid",
         accent: "#10b981",
         secondary: "#34d399",
@@ -549,7 +528,6 @@ img[src$=".gif"] {
       }
     ];
 
-    // Application runtime state
     const state = {
       activeTab: "foryou",
       activeReelId: REELS[0].id,
@@ -558,10 +536,8 @@ img[src$=".gif"] {
       visualBoost: true
     };
 
-    // Canvas animation registry
     const canvasControllers = new Map();
 
-    // --- Format Large Numbers (e.g., 14820 -> 14.8K) ---
     function formatCount(num) {
       if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
       if (num >= 1_000) return (num / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
@@ -577,7 +553,6 @@ img[src$=".gif"] {
         .replace(/'/g, "&#39;");
     }
 
-    // --- Filtered Reels by Tab ---
     function getFilteredReels() {
       if (state.activeTab === "following") {
         const followed = REELS.filter((r) => r.following);
@@ -589,7 +564,6 @@ img[src$=".gif"] {
       return REELS;
     }
 
-    // --- Tab Switching ---
     function switchTab(tabName) {
       triggerHaptic("selection");
       state.activeTab = tabName;
@@ -619,7 +593,57 @@ img[src$=".gif"] {
       renderFeed();
     }
 
-    // --- Render Vertical Feed ---
+    function renderMediaMarkup(reel) {
+      const hasUrl = Boolean(reel.mediaUrl && reel.mediaUrl.trim());
+      const fallbackCanvas = `<canvas id="canvas-${reel.id}" class="reel-canvas"></canvas>`;
+
+      if (hasUrl && reel.mediaType === "video") {
+        return `
+          <video
+            id="media-${reel.id}"
+            class="reel-media"
+            src="${escapeHtml(reel.mediaUrl)}"
+            ${reel.poster ? `poster="${escapeHtml(reel.poster)}"` : ""}
+            playsinline
+            webkit-playsinline
+            loop
+            muted
+            autoplay
+            preload="metadata"
+            onerror="handleMediaError('${reel.id}')"
+          ></video>
+          ${fallbackCanvas}
+        `;
+      }
+
+      if (hasUrl && reel.mediaType === "gif") {
+        return `
+          <img
+            id="media-${reel.id}"
+            class="reel-media"
+            src="${escapeHtml(reel.mediaUrl)}"
+            alt="${escapeHtml(reel.creatorName)}"
+            loading="lazy"
+            onerror="handleMediaError('${reel.id}')"
+          />
+          ${fallbackCanvas}
+        `;
+      }
+
+      return fallbackCanvas;
+    }
+
+    function handleMediaError(reelId) {
+      const mediaEl = document.getElementById(`media-${reelId}`);
+      if (mediaEl) mediaEl.style.display = "none";
+      const ctrl = canvasControllers.get(reelId);
+      if (ctrl && !ctrl.active) {
+        ctrl.active = true;
+        startCanvasLoop(reelId);
+      }
+      showToast("Media failed to load — showing canvas fallback");
+    }
+
     function renderFeed() {
       stopAllCanvases();
       const container = document.getElementById("feedContainer");
@@ -635,20 +659,16 @@ img[src$=".gif"] {
               class="reel-item"
               aria-label="Short video by ${escapeHtml(reel.creator)}"
             >
-              <!-- Interactive HTML5 Canvas Scene -->
-              <canvas id="canvas-${reel.id}" class="reel-canvas"></canvas>
+              ${renderMediaMarkup(reel)}
 
-              <!-- Legibility Gradients -->
               <div class="scrim-top"></div>
               <div class="scrim-bottom"></div>
 
-              <!-- Tap / Double-Tap Surface -->
               <div
                 data-tap-surface="${reel.id}"
                 class="absolute inset-0 z-10 cursor-pointer"
               ></div>
 
-              <!-- Paused State Badge -->
               <div
                 id="pauseBadge-${reel.id}"
                 class="pause-badge ${isPaused ? "" : "hidden"} px-4 py-2.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 flex items-center gap-2 text-xs font-semibold text-white"
@@ -659,9 +679,7 @@ img[src$=".gif"] {
                 <span>Paused — Tap to Play</span>
               </div>
 
-              <!-- Right-Edge Vertical Action Rail -->
               <aside class="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-4">
-                <!-- Creator Avatar + Follow Badge -->
                 <div class="relative mb-1">
                   <button
                     onclick="toggleFollow('${reel.id}')"
@@ -684,7 +702,6 @@ img[src$=".gif"] {
                   </button>
                 </div>
 
-                <!-- Like Button -->
                 <button
                   onclick="toggleLike('${reel.id}')"
                   aria-label="Like video"
@@ -709,7 +726,6 @@ img[src$=".gif"] {
                   </span>
                 </button>
 
-                <!-- Comment Drawer Button -->
                 <button
                   onclick="openComments('${reel.id}')"
                   aria-label="Open comments"
@@ -725,7 +741,6 @@ img[src$=".gif"] {
                   </span>
                 </button>
 
-                <!-- Bookmark / Save Button -->
                 <button
                   onclick="toggleBookmark('${reel.id}')"
                   aria-label="Bookmark video"
@@ -748,7 +763,6 @@ img[src$=".gif"] {
                   </span>
                 </button>
 
-                <!-- Share Button -->
                 <button
                   onclick="shareReel('${reel.id}')"
                   aria-label="Share video"
@@ -762,7 +776,6 @@ img[src$=".gif"] {
                   <span class="text-[11px] font-semibold text-white drop-shadow">Share</span>
                 </button>
 
-                <!-- Spinning Audio Disc -->
                 <div
                   id="disc-${reel.id}"
                   class="w-11 h-11 rounded-full bg-gradient-to-tr from-neutral-900 via-neutral-700 to-neutral-900 border-2 border-white/25 p-2 flex items-center justify-center spin-disc ${
@@ -773,7 +786,6 @@ img[src$=".gif"] {
                 </div>
               </aside>
 
-              <!-- Bottom-Left Metadata, Hashtags, Audio Ticker & Affiliate CTA -->
               <div class="absolute left-3.5 right-20 bottom-4 z-20 flex flex-col gap-2">
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-bold text-white tracking-tight">${escapeHtml(reel.creator)}</span>
@@ -786,7 +798,6 @@ img[src$=".gif"] {
                   ${escapeHtml(reel.caption)}
                 </p>
 
-                <!-- Hashtag Pills -->
                 <div class="flex flex-wrap gap-1.5">
                   ${reel.hashtags
                     .map(
@@ -796,7 +807,6 @@ img[src$=".gif"] {
                     .join("")}
                 </div>
 
-                <!-- Audio Track Line -->
                 <div class="flex items-center gap-1.5 text-[11px] text-white/80">
                   <svg class="w-3.5 h-3.5 text-[#25f4ee] shrink-0" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
@@ -804,7 +814,6 @@ img[src$=".gif"] {
                   <span class="truncate">${escapeHtml(reel.audioTitle)}</span>
                 </div>
 
-                <!-- Affiliate Mini App CTA Button -->
                 <button
                   onclick="launchAffiliateApp('${reel.id}')"
                   class="mt-1 w-full max-w-xs py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-[#fe2c55] to-[#ff5858] hover:brightness-110 active:scale-[0.98] text-white font-bold text-xs shadow-lg shadow-[#fe2c55]/30 flex items-center justify-between gap-2 transition"
@@ -827,7 +836,6 @@ img[src$=".gif"] {
       setupCanvasesAndObserver(items);
     }
 
-    // --- Single Tap (Play/Pause) & Double Tap (Heart Burst + Like) ---
     function attachTapListeners(items) {
       items.forEach((reel) => {
         const surface = document.querySelector(`[data-tap-surface="${reel.id}"]`);
@@ -843,7 +851,6 @@ img[src$=".gif"] {
           const y = e.clientY - rect.top;
 
           if (now - lastTapTime < 280) {
-            // Double tap detected
             clearTimeout(singleTapTimeout);
             lastTapTime = 0;
             spawnHeartBurst(reel.id, x, y);
@@ -881,19 +888,21 @@ img[src$=".gif"] {
       triggerHaptic("light");
       const badge = document.getElementById(`pauseBadge-${reelId}`);
       const disc = document.getElementById(`disc-${reelId}`);
+      const mediaEl = document.getElementById(`media-${reelId}`);
 
       if (state.pausedReels.has(reelId)) {
         state.pausedReels.delete(reelId);
         if (badge) badge.classList.add("hidden");
         if (disc) disc.classList.remove("spin-paused");
+        if (mediaEl && mediaEl.tagName === "VIDEO") mediaEl.play().catch(() => {});
       } else {
         state.pausedReels.add(reelId);
         if (badge) badge.classList.remove("hidden");
         if (disc) disc.classList.add("spin-paused");
+        if (mediaEl && mediaEl.tagName === "VIDEO") mediaEl.pause();
       }
     }
 
-    // --- Interactive Rail Actions ---
     function ensureLiked(reelId) {
       const reel = REELS.find((r) => r.id === reelId);
       if (!reel) return;
@@ -922,9 +931,7 @@ img[src$=".gif"] {
           reel.liked ? "text-[#fe2c55] scale-110 fill-current" : "text-white"
         }`;
       }
-      if (countEl) {
-        countEl.textContent = formatCount(reel.likes);
-      }
+      if (countEl) countEl.textContent = formatCount(reel.likes);
     }
 
     function toggleFollow(reelId) {
@@ -953,9 +960,7 @@ img[src$=".gif"] {
         icon.setAttribute("fill", reel.bookmarked ? "currentColor" : "none");
         icon.className = `w-6 h-6 transition ${reel.bookmarked ? "text-amber-300 fill-current" : "text-white"}`;
       }
-      if (label) {
-        label.textContent = reel.bookmarked ? "Saved" : "Save";
-      }
+      if (label) label.textContent = reel.bookmarked ? "Saved" : "Save";
       showToast(reel.bookmarked ? "Saved to your list" : "Removed from saved");
     }
 
@@ -1009,7 +1014,6 @@ img[src$=".gif"] {
       }
     }
 
-    // --- Comment Drawer Logic ---
     function openComments(reelId) {
       const reel = REELS.find((r) => r.id === reelId);
       if (!reel) return;
@@ -1088,28 +1092,19 @@ img[src$=".gif"] {
       const reel = REELS.find((r) => r.id === state.activeCommentReelId);
       if (!reel) return;
 
-      const authorHandle =
-        tg?.initDataUnsafe?.user?.username
-          ? `@${tg.initDataUnsafe.user.username}`
-          : tg?.initDataUnsafe?.user?.first_name || "@you";
+      const authorHandle = tg?.initDataUnsafe?.user?.username
+        ? `@${tg.initDataUnsafe.user.username}`
+        : tg?.initDataUnsafe?.user?.first_name || "@you";
 
-      reel.comments.unshift({
-        author: authorHandle,
-        text,
-        time: "Just now"
-      });
-
+      reel.comments.unshift({ author: authorHandle, text, time: "Just now" });
       input.value = "";
       triggerHaptic("success");
       renderCommentList(reel);
 
       const countEl = document.getElementById(`commentCount-${reel.id}`);
-      if (countEl) {
-        countEl.textContent = formatCount(reel.comments.length);
-      }
+      if (countEl) countEl.textContent = formatCount(reel.comments.length);
     }
 
-    // --- Bottom Navigation & Info Sheet ---
     function navAction(target) {
       triggerHaptic("selection");
       ["home", "discover", "saved", "profile"].forEach((id) => {
@@ -1123,8 +1118,7 @@ img[src$=".gif"] {
 
       if (target === "home") {
         closeSheet();
-        const container = document.getElementById("feedContainer");
-        container.scrollTo({ top: 0, behavior: "smooth" });
+        document.getElementById("feedContainer").scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
 
@@ -1263,9 +1257,7 @@ img[src$=".gif"] {
       const match = REELS.find((r) => r.hashtags.some((h) => h.toLowerCase() === tag.toLowerCase()));
       if (match) {
         const targetEl = document.getElementById(match.id);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: "smooth" });
-        }
+        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth" });
         showToast(`Showing ${tag}`);
       }
     }
@@ -1310,7 +1302,6 @@ img[src$=".gif"] {
       showToast(state.visualBoost ? "Canvas motion wave: High" : "Canvas motion wave: Calm");
     }
 
-    // --- HTML5 Canvas Animated Vertical Scenes & Viewport Observer ---
     function stopAllCanvases() {
       canvasControllers.forEach((ctrl) => {
         ctrl.active = false;
@@ -1320,17 +1311,103 @@ img[src$=".gif"] {
       canvasControllers.clear();
     }
 
+    function startCanvasLoop(reelId) {
+      const ctrl = canvasControllers.get(reelId);
+      const canvas = document.getElementById(`canvas-${reelId}`);
+      const parent = document.getElementById(reelId);
+      const reel = REELS.find((r) => r.id === reelId);
+      if (!ctrl || !canvas || !parent || !reel) return;
+
+      if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
+      const ctx = canvas.getContext("2d");
+
+      const particles = Array.from({ length: 28 }, (_, i) => ({
+        angle: (i / 28) * Math.PI * 2,
+        radius: 45 + (i % 6) * 28,
+        speed: (i % 2 === 0 ? 1 : -1) * (0.006 + (i % 5) * 0.002),
+        size: 2.5 + (i % 4) * 1.4
+      }));
+
+      function step() {
+        if (!ctrl.active) return;
+        const w = parent.clientWidth || window.innerWidth;
+        const h = parent.clientHeight || window.innerHeight;
+        const isPaused = state.pausedReels.has(reelId);
+        const speedMult = isPaused ? 0.15 : state.visualBoost ? 1.15 : 0.65;
+        ctrl.t += 0.016 * speedMult;
+
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, "#090c16");
+        bgGrad.addColorStop(0.5, "#11172a");
+        bgGrad.addColorStop(1, "#07080c");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const orbX = w * 0.5 + Math.cos(ctrl.t * 0.9) * (w * 0.18);
+        const orbY = h * 0.42 + Math.sin(ctrl.t * 1.2) * (h * 0.1);
+        const orbGrad = ctx.createRadialGradient(orbX, orbY, 12, orbX, orbY, Math.max(w, h) * 0.52);
+        orbGrad.addColorStop(0, `${reel.accent}44`);
+        orbGrad.addColorStop(0.55, `${reel.secondary}1c`);
+        orbGrad.addColorStop(1, "rgba(7, 8, 12, 0)");
+        ctx.fillStyle = orbGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.lineWidth = 2.5;
+        for (let band = 0; band < 3; band++) {
+          ctx.beginPath();
+          ctx.strokeStyle = band === 0 ? reel.accent : band === 1 ? reel.secondary : "rgba(255,255,255,0.22)";
+          const baseY = h * (0.36 + band * 0.07);
+          for (let x = 0; x <= w; x += 12) {
+            const wave =
+              Math.sin(x * 0.018 + ctrl.t * (2.2 + band * 0.5)) * (22 + band * 8) +
+              Math.cos(x * 0.009 - ctrl.t * 1.4) * 14;
+            const y = baseY + wave;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const centerX = w * 0.5;
+        const centerY = h * 0.42;
+        ctx.save();
+        particles.forEach((p, idx) => {
+          p.angle += p.speed * speedMult;
+          const px = centerX + Math.cos(p.angle) * (p.radius + Math.sin(ctrl.t + idx) * 12);
+          const py = centerY + Math.sin(p.angle) * (p.radius * 1.25 + Math.cos(ctrl.t + idx) * 10);
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = idx % 2 === 0 ? reel.secondary : reel.accent;
+          ctx.globalAlpha = 0.72;
+          ctx.fill();
+        });
+        ctx.restore();
+
+        ctrl.rafId = requestAnimationFrame(step);
+      }
+
+      ctrl.rafId = requestAnimationFrame(step);
+    }
+
     function setupCanvasesAndObserver(items) {
       const container = document.getElementById("feedContainer");
 
       items.forEach((reel) => {
         const canvas = document.getElementById(`canvas-${reel.id}`);
         const parent = document.getElementById(reel.id);
+        const mediaEl = document.getElementById(`media-${reel.id}`);
         if (!canvas || !parent) return;
+
+        const hasMedia = Boolean(mediaEl && reel.mediaUrl && reel.mediaUrl.trim());
+        if (hasMedia) {
+          canvas.style.display = "none";
+        }
 
         const ctx = canvas.getContext("2d");
         const ctrl = {
-          active: reel.id === items[0].id,
+          active: !hasMedia && reel.id === items[0].id,
           rafId: null,
           resizeObserver: null,
           t: Math.random() * 100
@@ -1350,176 +1427,35 @@ img[src$=".gif"] {
         ro.observe(parent);
         ctrl.resizeObserver = ro;
 
-        const particles = Array.from({ length: 28 }, (_, i) => ({
-          angle: (i / 28) * Math.PI * 2,
-          radius: 45 + (i % 6) * 28,
-          speed: (i % 2 === 0 ? 1 : -1) * (0.006 + (i % 5) * 0.002),
-          size: 2.5 + (i % 4) * 1.4
-        }));
-
-        function renderFrame() {
-          if (!ctrl.active) return;
-
-          const w = parent.clientWidth || window.innerWidth;
-          const h = parent.clientHeight || window.innerHeight;
-          const isPaused = state.pausedReels.has(reel.id);
-          const speedMult = isPaused ? 0.15 : state.visualBoost ? 1.15 : 0.65;
-          ctrl.t += 0.016 * speedMult;
-
-          // Deep atmospheric vertical gradient
-          const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-          bgGrad.addColorStop(0, "#090c16");
-          bgGrad.addColorStop(0.5, "#11172a");
-          bgGrad.addColorStop(1, "#07080c");
-          ctx.fillStyle = bgGrad;
-          ctx.fillRect(0, 0, w, h);
-
-          // Glowing orb backdrop
-          const orbX = w * 0.5 + Math.cos(ctrl.t * 0.9) * (w * 0.18);
-          const orbY = h * 0.42 + Math.sin(ctrl.t * 1.2) * (h * 0.1);
-          const orbGrad = ctx.createRadialGradient(orbX, orbY, 12, orbX, orbY, Math.max(w, h) * 0.52);
-          orbGrad.addColorStop(0, `${reel.accent}44`);
-          orbGrad.addColorStop(0.55, `${reel.secondary}1c`);
-          orbGrad.addColorStop(1, "rgba(7, 8, 12, 0)");
-          ctx.fillStyle = orbGrad;
-          ctx.fillRect(0, 0, w, h);
-
-          // Animated vertical equalizer / wave ribbons
-          ctx.save();
-          ctx.lineWidth = 2.5;
-          for (let band = 0; band < 3; band++) {
-            ctx.beginPath();
-            ctx.strokeStyle = band === 0 ? reel.accent : band === 1 ? reel.secondary : "rgba(255,255,255,0.22)";
-            const baseY = h * (0.36 + band * 0.07);
-            for (let x = 0; x <= w; x += 12) {
-              const wave =
-                Math.sin(x * 0.018 + ctrl.t * (2.2 + band * 0.5)) * (22 + band * 8) +
-                Math.cos(x * 0.009 - ctrl.t * 1.4) * 14;
-              const y = baseY + wave;
-              if (x === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          // Orbiting geometric nodes centered in upper-mid frame
-          const centerX = w * 0.5;
-          const centerY = h * 0.42;
-
-          ctx.save();
-          particles.forEach((p, idx) => {
-            p.angle += p.speed * speedMult;
-            const px = centerX + Math.cos(p.angle) * (p.radius + Math.sin(ctrl.t + idx) * 12);
-            const py = centerY + Math.sin(p.angle) * (p.radius * 1.25 + Math.cos(ctrl.t + idx) * 10);
-
-            ctx.beginPath();
-            ctx.arc(px, py, p.size, 0, Math.PI * 2);
-            ctx.fillStyle = idx % 2 === 0 ? reel.secondary : reel.accent;
-            ctx.globalAlpha = 0.72;
-            ctx.fill();
-          });
-          ctx.restore();
-
-          ctrl.rafId = requestAnimationFrame(renderFrame);
-        }
-
         canvasControllers.set(reel.id, ctrl);
-        if (ctrl.active) {
-          ctrl.rafId = requestAnimationFrame(renderFrame);
-        }
+        if (ctrl.active) startCanvasLoop(reel.id);
       });
 
-      // Observe which vertical card occupies the viewport
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             const reelId = entry.target.getAttribute("data-reel-id");
             const ctrl = canvasControllers.get(reelId);
-            if (!ctrl) return;
+            const mediaEl = document.getElementById(`media-${reelId}`);
+            const canvas = document.getElementById(`canvas-${reelId}`);
+            const mediaHidden = !mediaEl || mediaEl.style.display === "none";
 
             if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
               state.activeReelId = reelId;
-              if (!ctrl.active) {
+              if (mediaEl && mediaEl.tagName === "VIDEO" && !state.pausedReels.has(reelId)) {
+                mediaEl.play().catch(() => {});
+              }
+              if (ctrl && mediaHidden && !ctrl.active) {
+                if (canvas) canvas.style.display = "block";
                 ctrl.active = true;
-                ctrl.rafId = requestAnimationFrame(() => {
-                  const canvas = document.getElementById(`canvas-${reelId}`);
-                  const parent = document.getElementById(reelId);
-                  if (!canvas || !parent) return;
-                  const ctx = canvas.getContext("2d");
-                  const reel = REELS.find((r) => r.id === reelId);
-                  const particles = Array.from({ length: 28 }, (_, i) => ({
-                    angle: (i / 28) * Math.PI * 2,
-                    radius: 45 + (i % 6) * 28,
-                    speed: (i % 2 === 0 ? 1 : -1) * (0.006 + (i % 5) * 0.002),
-                    size: 2.5 + (i % 4) * 1.4
-                  }));
-
-                  function step() {
-                    if (!ctrl.active) return;
-                    const w = parent.clientWidth || window.innerWidth;
-                    const h = parent.clientHeight || window.innerHeight;
-                    const isPaused = state.pausedReels.has(reelId);
-                    const speedMult = isPaused ? 0.15 : state.visualBoost ? 1.15 : 0.65;
-                    ctrl.t += 0.016 * speedMult;
-
-                    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-                    bgGrad.addColorStop(0, "#090c16");
-                    bgGrad.addColorStop(0.5, "#11172a");
-                    bgGrad.addColorStop(1, "#07080c");
-                    ctx.fillStyle = bgGrad;
-                    ctx.fillRect(0, 0, w, h);
-
-                    const orbX = w * 0.5 + Math.cos(ctrl.t * 0.9) * (w * 0.18);
-                    const orbY = h * 0.42 + Math.sin(ctrl.t * 1.2) * (h * 0.1);
-                    const orbGrad = ctx.createRadialGradient(orbX, orbY, 12, orbX, orbY, Math.max(w, h) * 0.52);
-                    orbGrad.addColorStop(0, `${reel.accent}44`);
-                    orbGrad.addColorStop(0.55, `${reel.secondary}1c`);
-                    orbGrad.addColorStop(1, "rgba(7, 8, 12, 0)");
-                    ctx.fillStyle = orbGrad;
-                    ctx.fillRect(0, 0, w, h);
-
-                    ctx.save();
-                    ctx.lineWidth = 2.5;
-                    for (let band = 0; band < 3; band++) {
-                      ctx.beginPath();
-                      ctx.strokeStyle = band === 0 ? reel.accent : band === 1 ? reel.secondary : "rgba(255,255,255,0.22)";
-                      const baseY = h * (0.36 + band * 0.07);
-                      for (let x = 0; x <= w; x += 12) {
-                        const wave =
-                          Math.sin(x * 0.018 + ctrl.t * (2.2 + band * 0.5)) * (22 + band * 8) +
-                          Math.cos(x * 0.009 - ctrl.t * 1.4) * 14;
-                        const y = baseY + wave;
-                        if (x === 0) ctx.moveTo(x, y);
-                        else ctx.lineTo(x, y);
-                      }
-                      ctx.stroke();
-                    }
-                    ctx.restore();
-
-                    const centerX = w * 0.5;
-                    const centerY = h * 0.42;
-                    ctx.save();
-                    particles.forEach((p, idx) => {
-                      p.angle += p.speed * speedMult;
-                      const px = centerX + Math.cos(p.angle) * (p.radius + Math.sin(ctrl.t + idx) * 12);
-                      const py = centerY + Math.sin(p.angle) * (p.radius * 1.25 + Math.cos(ctrl.t + idx) * 10);
-                      ctx.beginPath();
-                      ctx.arc(px, py, p.size, 0, Math.PI * 2);
-                      ctx.fillStyle = idx % 2 === 0 ? reel.secondary : reel.accent;
-                      ctx.globalAlpha = 0.72;
-                      ctx.fill();
-                    });
-                    ctx.restore();
-
-                    ctrl.rafId = requestAnimationFrame(step);
-                  }
-                  ctrl.rafId = requestAnimationFrame(step);
-                });
+                startCanvasLoop(reelId);
               }
             } else if (!entry.isIntersecting) {
-              ctrl.active = false;
-              if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
+              if (mediaEl && mediaEl.tagName === "VIDEO") mediaEl.pause();
+              if (ctrl) {
+                ctrl.active = false;
+                if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
+              }
             }
           });
         },
@@ -1532,7 +1468,6 @@ img[src$=".gif"] {
       });
     }
 
-    // --- Boot ---
     window.addEventListener("DOMContentLoaded", () => {
       initTelegramSdk();
       renderFeed();
@@ -1540,4 +1475,3 @@ img[src$=".gif"] {
   </script>
 </body>
 </html>
-```
