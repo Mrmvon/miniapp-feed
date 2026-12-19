@@ -14,7 +14,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    /* Custom TikTok-inspired layout, snap scroll, and keyframe animations */
     :root {
       --tg-bg: var(--tg-theme-bg-color, #07080c);
       --tg-secondary: var(--tg-theme-secondary-bg-color, #121520);
@@ -42,7 +41,6 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* Full-screen vertical snap container */
     .feed-container {
       position: relative;
       width: 100%;
@@ -57,7 +55,6 @@
       display: none;
     }
 
-    /* Individual vertical reel card */
     .reel-item {
       position: relative;
       width: 100%;
@@ -78,7 +75,6 @@
       display: block;
     }
 
-    /* Subtle dark gradients for crisp text legibility over media/canvases */
     .scrim-top {
       position: absolute;
       top: 0;
@@ -101,7 +97,25 @@
       z-index: 10;
     }
 
-    /* Double-tap heart burst animation */
+    /* Thin video progress bar pinned to bottom of each reel */
+    .progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.22);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #25f4ee, #fe2c55);
+      transition: width 0.1s linear;
+    }
+
     @keyframes heartBurst {
       0% {
         opacity: 0;
@@ -128,14 +142,9 @@
       filter: drop-shadow(0 10px 25px rgba(254, 44, 85, 0.55));
     }
 
-    /* Spinning vinyl/audio disc */
     @keyframes spinDisc {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .spin-disc {
@@ -146,7 +155,6 @@
       animation-play-state: paused;
     }
 
-    /* Pause indicator pill */
     @keyframes pulseFade {
       0% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.92); }
       100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -161,7 +169,6 @@
       animation: pulseFade 0.2s ease-out forwards;
     }
 
-    /* Smooth drawer slide-up */
     .drawer-backdrop {
       transition: opacity 0.25s ease;
     }
@@ -172,16 +179,15 @@
   </style>
 </head>
 <body class="bg-[#07080c] text-white antialiased">
-  <!-- Main Application Shell -->
   <div id="app" class="relative w-full h-full flex flex-col overflow-hidden">
 
-    <!-- Top Feed Header Bar (For You / Following / Affiliate) -->
+    <!-- Top Feed Header Bar -->
     <header class="fixed top-0 left-0 right-0 z-30 pt-3 px-4 flex flex-col gap-2 pointer-events-none">
       <div class="flex items-center justify-between gap-2">
         <!-- Left mode/environment badge -->
-        <div id="envBadge" class="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/90">
-          <span id="envDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="envLabel">Preview Mode</span>
+        <div id="envBadge" class="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/90 max-w-[120px]">
+          <span id="envDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="envLabel" class="truncate">Preview</span>
         </div>
 
         <!-- Center Category Tabs -->
@@ -210,15 +216,18 @@
           </button>
         </nav>
 
-        <!-- Right quick filter / motion toggle -->
+        <!-- Right Mute / Unmute Toggle -->
         <button
           id="btnSoundToggle"
-          onclick="toggleSoundHint()"
-          title="Audio Visualizer Status"
+          onclick="toggleMute()"
+          title="Mute / Unmute Video Audio"
+          aria-label="Toggle mute"
           class="pointer-events-auto w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/90 hover:bg-black/75 transition"
         >
+          <!-- Muted icon shown by default -->
           <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
           </svg>
         </button>
       </div>
@@ -255,7 +264,6 @@
         <span class="text-[11px] font-medium">Discover</span>
       </button>
 
-      <!-- Center Create / Promote Button -->
       <button
         onclick="navAction('create')"
         aria-label="Promote Mini App"
@@ -284,29 +292,16 @@
     </footer>
 
     <!-- Comment Drawer Modal -->
-    <div
-      id="commentModal"
-      class="fixed inset-0 z-50 hidden flex-col justify-end"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="commentModalTitle"
-    >
+    <div id="commentModal" class="fixed inset-0 z-50 hidden flex-col justify-end" role="dialog" aria-modal="true" aria-labelledby="commentModalTitle">
       <div id="commentBackdrop" onclick="closeComments()" class="drawer-backdrop absolute inset-0 bg-black/70 backdrop-blur-xs opacity-0"></div>
-      <div
-        id="commentPanel"
-        class="drawer-panel relative z-10 w-full max-h-[76vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full"
-      >
+      <div id="commentPanel" class="drawer-panel relative z-10 w-full max-h-[76vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
         <div class="pt-3 pb-3 px-4 border-b border-white/10 flex items-center justify-between">
           <div class="w-8"></div>
           <div class="flex flex-col items-center">
             <span class="w-10 h-1 rounded-full bg-white/25 mb-2"></span>
             <h2 id="commentModalTitle" class="text-sm font-bold text-white">0 Comments</h2>
           </div>
-          <button
-            onclick="closeComments()"
-            aria-label="Close comments"
-            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 transition"
-          >
+          <button onclick="closeComments()" aria-label="Close comments" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -323,10 +318,7 @@
             placeholder="Add a comment to this Mini App clip..."
             class="flex-1 px-3.5 py-2.5 rounded-full bg-white/10 border border-white/10 text-sm text-white placeholder-white/45 focus:outline-none focus:border-[#fe2c55]"
           />
-          <button
-            type="submit"
-            class="px-4 py-2.5 rounded-full bg-[#fe2c55] hover:bg-[#e32248] active:scale-95 text-white text-sm font-semibold transition"
-          >
+          <button type="submit" class="px-4 py-2.5 rounded-full bg-[#fe2c55] hover:bg-[#e32248] active:scale-95 text-white text-sm font-semibold transition">
             Post
           </button>
         </form>
@@ -334,28 +326,16 @@
     </div>
 
     <!-- Discover / Saved / Profile / Affiliate Info Sheet -->
-    <div
-      id="sheetModal"
-      class="fixed inset-0 z-50 hidden flex-col justify-end"
-      role="dialog"
-      aria-modal="true"
-    >
+    <div id="sheetModal" class="fixed inset-0 z-50 hidden flex-col justify-end" role="dialog" aria-modal="true">
       <div id="sheetBackdrop" onclick="closeSheet()" class="drawer-backdrop absolute inset-0 bg-black/70 backdrop-blur-xs opacity-0"></div>
-      <div
-        id="sheetPanel"
-        class="drawer-panel relative z-10 w-full max-h-[80vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full"
-      >
+      <div id="sheetPanel" class="drawer-panel relative z-10 w-full max-h-[80vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
         <div class="pt-3 pb-3 px-4 border-b border-white/10 flex items-center justify-between">
           <div class="w-8"></div>
           <div class="flex flex-col items-center">
             <span class="w-10 h-1 rounded-full bg-white/25 mb-2"></span>
             <h2 id="sheetTitle" class="text-sm font-bold text-white">Hub</h2>
           </div>
-          <button
-            onclick="closeSheet()"
-            aria-label="Close sheet"
-            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 transition"
-          >
+          <button onclick="closeSheet()" aria-label="Close sheet" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -372,6 +352,35 @@
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isInTelegram = Boolean(tg && tg.initData && tg.initData.length > 0);
+
+    // Capture Telegram startapp referral param (works inside Telegram & via ?startapp= in browser)
+    function getStartParam() {
+      const tgParam = tg?.initDataUnsafe?.start_param;
+      if (tgParam && typeof tgParam === "string" && tgParam.trim()) {
+        return tgParam.trim();
+      }
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryParam = urlParams.get("startapp") || urlParams.get("ref") || "";
+      return queryParam.trim();
+    }
+
+    const START_PARAM = getStartParam();
+
+    function appendStartParam(url) {
+      if (!url || !START_PARAM) return url;
+      try {
+        const parsed = new URL(url);
+        if (!parsed.searchParams.has("startapp")) {
+          parsed.searchParams.set("startapp", START_PARAM);
+        }
+        return parsed.toString();
+      } catch (_) {
+        const sep = url.includes("?") ? "&" : "?";
+        return url.includes("startapp=")
+          ? url
+          : `${url}${sep}startapp=${encodeURIComponent(START_PARAM)}`;
+      }
+    }
 
     function initTelegramSdk() {
       try {
@@ -390,13 +399,16 @@
       const envLabel = document.getElementById("envLabel");
 
       if (isInTelegram) {
-        envDot.className = "w-2 h-2 rounded-full bg-sky-400";
+        envDot.className = "w-2 h-2 rounded-full bg-sky-400 shrink-0";
         const firstName = tg.initDataUnsafe?.user?.first_name;
-        envLabel.textContent = firstName ? `@${tg.initDataUnsafe.user.username || firstName}` : "Telegram Mini App";
+        const base = firstName ? `@${tg.initDataUnsafe.user.username || firstName}` : "Telegram";
+        envLabel.textContent = START_PARAM ? `${base} • ${START_PARAM}` : base;
       } else {
-        envDot.className = "w-2 h-2 rounded-full bg-amber-400";
-        envLabel.textContent = "Browser Preview";
-        envBadge.title = "Running outside Telegram client with preview fallback";
+        envDot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
+        envLabel.textContent = START_PARAM ? `Ref: ${START_PARAM}` : "Preview";
+        envBadge.title = START_PARAM
+          ? `Referral parameter active: ${START_PARAM}`
+          : "Running outside Telegram client with preview fallback";
       }
     }
 
@@ -425,7 +437,6 @@
       }, 2200);
     }
 
-    // Fallback reels if videos.json fails or is empty
     const REELS = [
       {
         id: "reel-1",
@@ -439,15 +450,16 @@
         creator: "@starquest_arcade",
         creatorName: "StarQuest Studio",
         following: false,
-        caption: "Zero-latency rhythm arena right inside Telegram. Beat the 3x Star multiplier streak before midnight!",
-        hashtags: ["#StarQuest", "#MiniApp", "#Arcade"],
+        caption: "No videos in videos.json yet — send a clip to your bot to populate the feed.",
+        hashtags: ["#MiniApp", "#TelegramBot"],
         audioTitle: "Neon Pulse — SynthWave Originals",
-        likes: 14820,
+        likes: 0,
         liked: false,
         bookmarked: false,
-        ctaLabel: "Play StarQuest Mini App",
-        commissionBadge: "25% Stars RevShare",
-        affiliateUrl: "https://t.me/ExampleStarQuestBot/app?startapp=ref_tokstar_01",
+        ctaLabel: "Open Stars Hub",
+        commissionBadge: "25% Stars",
+        affiliateUrl: appendStartParam("https://t.me/YourBot"),
+        createdAt: 0,
         comments: []
       }
     ];
@@ -459,7 +471,7 @@
       activeReelId: REELS[0].id,
       pausedReels: new Set(),
       activeCommentReelId: null,
-      visualBoost: true
+      muted: true
     };
 
     const canvasControllers = new Map();
@@ -476,10 +488,11 @@
       const resolvedUrl = resolveRepoUrl(item.url || item.mediaUrl || item.video_url || "");
       const lower = resolvedUrl.toLowerCase();
       const mediaType = lower.endsWith(".gif") ? "gif" : resolvedUrl ? "video" : "canvas";
-      const affiliateUrl =
+      const rawAffiliateUrl =
         (item.affiliate_url && item.affiliate_url.trim()) ||
         (defaultApp && defaultApp.url) ||
         "https://t.me/";
+      const affiliateUrl = appendStartParam(rawAffiliateUrl);
       const ctaLabel = defaultApp?.name
         ? `${defaultApp.icon || "★"} ${defaultApp.name}`
         : item.title || "Open Mini App";
@@ -506,6 +519,7 @@
         ctaLabel,
         commissionBadge,
         affiliateUrl,
+        createdAt: Number(item.created_at) || 0,
         comments: []
       };
     }
@@ -529,15 +543,54 @@
         const vidRes = await fetch(`${VIDEOS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!vidRes.ok) throw new Error(`HTTP ${vidRes.status}`);
         const vidData = await vidRes.json();
-        const videos = Array.isArray(vidData) ? vidData : vidData.videos || [];
-        if (videos.length) {
-          const normalized = videos.map((v, i) => normalizeVideoReel(v, i, defaultApp));
+        const rawList = Array.isArray(vidData) ? vidData : vidData.videos || [];
+
+        if (rawList.length) {
+          // Sort newest first by created_at (fallback to id descending)
+          const sorted = [...rawList].sort((a, b) => {
+            const diff = (Number(b.created_at) || 0) - (Number(a.created_at) || 0);
+            if (diff !== 0) return diff;
+            return (Number(b.id) || 0) - (Number(a.id) || 0);
+          });
+          const normalized = sorted.map((v, i) => normalizeVideoReel(v, i, defaultApp));
           REELS.splice(0, REELS.length, ...normalized);
           state.activeReelId = REELS[0].id;
         }
       } catch (err) {
         console.warn("videos.json fetch failed, keeping fallback REELS:", err);
       }
+    }
+
+    function updateSoundIcon() {
+      const icon = document.getElementById("soundIcon");
+      if (!icon) return;
+      if (state.muted) {
+        icon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        `;
+      } else {
+        icon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        `;
+      }
+    }
+
+    function toggleMute() {
+      triggerHaptic("light");
+      state.muted = !state.muted;
+      updateSoundIcon();
+
+      document.querySelectorAll("video.reel-media").forEach((video) => {
+        video.muted = state.muted;
+      });
+
+      const activeVideo = document.getElementById(`media-${state.activeReelId}`);
+      if (activeVideo && activeVideo.tagName === "VIDEO" && !state.pausedReels.has(state.activeReelId)) {
+        activeVideo.play().catch(() => {});
+      }
+
+      showToast(state.muted ? "Audio muted" : "Audio unmuted");
     }
 
     function formatCount(num) {
@@ -609,12 +662,15 @@
             playsinline
             webkit-playsinline
             loop
-            muted
+            ${state.muted ? "muted" : ""}
             autoplay
             preload="metadata"
             onerror="handleMediaError('${reel.id}')"
           ></video>
           ${fallbackCanvas}
+          <div class="progress-track">
+            <div id="progress-${reel.id}" class="progress-fill"></div>
+          </div>
         `;
       }
 
@@ -646,6 +702,21 @@
       showToast("Media failed to load — showing canvas fallback");
     }
 
+    function attachProgressListeners(items) {
+      items.forEach((reel) => {
+        const video = document.getElementById(`media-${reel.id}`);
+        const fill = document.getElementById(`progress-${reel.id}`);
+        if (!video || video.tagName !== "VIDEO" || !fill) return;
+
+        video.addEventListener("timeupdate", () => {
+          if (video.duration && video.duration > 0) {
+            const pct = Math.min(100, (video.currentTime / video.duration) * 100);
+            fill.style.width = `${pct}%`;
+          }
+        });
+      });
+    }
+
     function renderFeed() {
       stopAllCanvases();
       const container = document.getElementById("feedContainer");
@@ -666,10 +737,7 @@
               <div class="scrim-top"></div>
               <div class="scrim-bottom"></div>
 
-              <div
-                data-tap-surface="${reel.id}"
-                class="absolute inset-0 z-10 cursor-pointer"
-              ></div>
+              <div data-tap-surface="${reel.id}" class="absolute inset-0 z-10 cursor-pointer"></div>
 
               <div
                 id="pauseBadge-${reel.id}"
@@ -704,17 +772,11 @@
                   </button>
                 </div>
 
-                <button
-                  onclick="toggleLike('${reel.id}')"
-                  aria-label="Like video"
-                  class="flex flex-col items-center gap-1 active:scale-90 transition"
-                >
+                <button onclick="toggleLike('${reel.id}')" aria-label="Like video" class="flex flex-col items-center gap-1 active:scale-90 transition">
                   <span class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center">
                     <svg
                       id="likeIcon-${reel.id}"
-                      class="w-6 h-6 transition-transform duration-200 ${
-                        reel.liked ? "text-[#fe2c55] scale-110 fill-current" : "text-white"
-                      }"
+                      class="w-6 h-6 transition-transform duration-200 ${reel.liked ? "text-[#fe2c55] scale-110 fill-current" : "text-white"}"
                       fill="${reel.liked ? "currentColor" : "none"}"
                       stroke="currentColor"
                       stroke-width="2"
@@ -723,31 +785,19 @@
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                     </svg>
                   </span>
-                  <span id="likeCount-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">
-                    ${formatCount(reel.likes)}
-                  </span>
+                  <span id="likeCount-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">${formatCount(reel.likes)}</span>
                 </button>
 
-                <button
-                  onclick="openComments('${reel.id}')"
-                  aria-label="Open comments"
-                  class="flex flex-col items-center gap-1 active:scale-90 transition"
-                >
+                <button onclick="openComments('${reel.id}')" aria-label="Open comments" class="flex flex-col items-center gap-1 active:scale-90 transition">
                   <span class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
                   </span>
-                  <span id="commentCount-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">
-                    ${formatCount(reel.comments.length)}
-                  </span>
+                  <span id="commentCount-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">${formatCount(reel.comments.length)}</span>
                 </button>
 
-                <button
-                  onclick="toggleBookmark('${reel.id}')"
-                  aria-label="Bookmark video"
-                  class="flex flex-col items-center gap-1 active:scale-90 transition"
-                >
+                <button onclick="toggleBookmark('${reel.id}')" aria-label="Bookmark video" class="flex flex-col items-center gap-1 active:scale-90 transition">
                   <span class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center">
                     <svg
                       id="bookmarkIcon-${reel.id}"
@@ -760,16 +810,10 @@
                       <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                     </svg>
                   </span>
-                  <span id="bookmarkLabel-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">
-                    ${reel.bookmarked ? "Saved" : "Save"}
-                  </span>
+                  <span id="bookmarkLabel-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">${reel.bookmarked ? "Saved" : "Save"}</span>
                 </button>
 
-                <button
-                  onclick="shareReel('${reel.id}')"
-                  aria-label="Share video"
-                  class="flex flex-col items-center gap-1 active:scale-90 transition"
-                >
+                <button onclick="shareReel('${reel.id}')" aria-label="Share video" class="flex flex-col items-center gap-1 active:scale-90 transition">
                   <span class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -780,9 +824,7 @@
 
                 <div
                   id="disc-${reel.id}"
-                  class="w-11 h-11 rounded-full bg-gradient-to-tr from-neutral-900 via-neutral-700 to-neutral-900 border-2 border-white/25 p-2 flex items-center justify-center spin-disc ${
-                    isPaused ? "spin-paused" : ""
-                  } shadow-lg"
+                  class="w-11 h-11 rounded-full bg-gradient-to-tr from-neutral-900 via-neutral-700 to-neutral-900 border-2 border-white/25 p-2 flex items-center justify-center spin-disc ${isPaused ? "spin-paused" : ""} shadow-lg"
                 >
                   <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-[#fe2c55] to-amber-300 border border-black/40"></span>
                 </div>
@@ -796,9 +838,7 @@
                   </span>
                 </div>
 
-                <p class="text-[13px] leading-snug text-white/95 line-clamp-3">
-                  ${escapeHtml(reel.caption)}
-                </p>
+                <p class="text-[13px] leading-snug text-white/95 line-clamp-3">${escapeHtml(reel.caption)}</p>
 
                 <div class="flex flex-wrap gap-1.5">
                   ${reel.hashtags
@@ -835,6 +875,7 @@
         .join("");
 
       attachTapListeners(items);
+      attachProgressListeners(items);
       setupCanvasesAndObserver(items);
     }
 
@@ -971,13 +1012,14 @@
       if (!reel) return;
       triggerHaptic("light");
 
+      const targetUrl = appendStartParam(reel.affiliateUrl);
       const shareText = encodeURIComponent(`Check out ${reel.creator} on TokStar — ${reel.ctaLabel} (${reel.commissionBadge})`);
-      const shareUrl = encodeURIComponent(reel.affiliateUrl);
+      const shareUrl = encodeURIComponent(targetUrl);
 
       if (tg && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(`https://t.me/share/url?url=${shareUrl}&text=${shareText}`);
       } else {
-        copyToClipboard(`${reel.creator}: ${reel.affiliateUrl}`);
+        copyToClipboard(`${reel.creator}: ${targetUrl}`);
       }
     }
 
@@ -1001,18 +1043,19 @@
       const reel = REELS.find((r) => r.id === reelId);
       if (!reel) return;
       triggerHaptic("medium");
+      const targetUrl = appendStartParam(reel.affiliateUrl);
       showToast(`Launching ${reel.ctaLabel}...`);
 
       try {
-        if (tg && reel.affiliateUrl.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
-          tg.openTelegramLink(reel.affiliateUrl);
+        if (tg && targetUrl.startsWith("https://t.me/") && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(targetUrl);
         } else if (tg && typeof tg.openLink === "function") {
-          tg.openLink(reel.affiliateUrl);
+          tg.openLink(targetUrl);
         } else {
-          window.open(reel.affiliateUrl, "_blank", "noopener,noreferrer");
+          window.open(targetUrl, "_blank", "noopener,noreferrer");
         }
       } catch (_) {
-        window.open(reel.affiliateUrl, "_blank", "noopener,noreferrer");
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
       }
     }
 
@@ -1133,25 +1176,13 @@
                     <div class="font-semibold text-white truncate">${escapeHtml(a.icon || "★")} ${escapeHtml(a.name)}</div>
                     <div class="text-[11px] text-amber-300">${escapeHtml(a.stars_rate || "Stars")} • ${escapeHtml(a.category || "Mini App")}</div>
                   </div>
-                  <button onclick="copyToClipboard('${escapeHtml(a.url || "")}')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0">
+                  <button onclick="copyToClipboard('${escapeHtml(appendStartParam(a.url || ""))}')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0">
                     Copy Link
                   </button>
                 </div>
               `
             ).join("")
-          : REELS.map(
-              (r) => `
-                <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-semibold text-white truncate">${escapeHtml(r.ctaLabel)}</div>
-                    <div class="text-[11px] text-amber-300">${escapeHtml(r.commissionBadge)} • ${escapeHtml(r.creator)}</div>
-                  </div>
-                  <button onclick="copyToClipboard('${escapeHtml(r.affiliateUrl)}')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0">
-                    Copy Link
-                  </button>
-                </div>
-              `
-            ).join("");
+          : `<div class="text-xs text-white/60 p-3 rounded-xl bg-white/5">No apps found in apps.json yet.</div>`;
 
         openSheet(
           "Promote an Affiliate Mini App",
@@ -1159,7 +1190,9 @@
           <div class="space-y-3 text-xs text-white/80">
             <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
               <div class="font-bold text-white text-sm">Earn Telegram Stars Commissions</div>
-              <p>Apps are loaded from <span class="text-amber-300 font-semibold">apps.json</span> and attached to your bot's <span class="text-amber-300 font-semibold">videos.json</span> feed.</p>
+              <p>Apps are loaded from <span class="text-amber-300 font-semibold">apps.json</span> and attached to your bot's <span class="text-amber-300 font-semibold">videos.json</span> feed.${
+                START_PARAM ? ` Active referral param: <span class="text-sky-300 font-semibold">${escapeHtml(START_PARAM)}</span>.` : ""
+              }</p>
             </div>
             <div class="space-y-2">${appsHtml}</div>
           </div>
@@ -1312,12 +1345,6 @@
       }, 280);
     }
 
-    function toggleSoundHint() {
-      triggerHaptic("light");
-      state.visualBoost = !state.visualBoost;
-      showToast(state.visualBoost ? "Canvas motion wave: High" : "Canvas motion wave: Calm");
-    }
-
     function stopAllCanvases() {
       canvasControllers.forEach((ctrl) => {
         ctrl.active = false;
@@ -1349,7 +1376,7 @@
         const w = parent.clientWidth || window.innerWidth;
         const h = parent.clientHeight || window.innerHeight;
         const isPaused = state.pausedReels.has(reelId);
-        const speedMult = isPaused ? 0.15 : state.visualBoost ? 1.15 : 0.65;
+        const speedMult = isPaused ? 0.15 : 1.0;
         ctrl.t += 0.016 * speedMult;
 
         const bgGrad = ctx.createLinearGradient(0, 0, w, h);
@@ -1417,9 +1444,7 @@
         if (!canvas || !parent) return;
 
         const hasMedia = Boolean(mediaEl && reel.mediaUrl && reel.mediaUrl.trim());
-        if (hasMedia) {
-          canvas.style.display = "none";
-        }
+        if (hasMedia) canvas.style.display = "none";
 
         const ctx = canvas.getContext("2d");
         const ctrl = {
@@ -1458,8 +1483,11 @@
 
             if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
               state.activeReelId = reelId;
-              if (mediaEl && mediaEl.tagName === "VIDEO" && !state.pausedReels.has(reelId)) {
-                mediaEl.play().catch(() => {});
+              if (mediaEl && mediaEl.tagName === "VIDEO") {
+                mediaEl.muted = state.muted;
+                if (!state.pausedReels.has(reelId)) {
+                  mediaEl.play().catch(() => {});
+                }
               }
               if (ctrl && mediaHidden && !ctrl.active) {
                 if (canvas) canvas.style.display = "block";
@@ -1486,6 +1514,7 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       initTelegramSdk();
+      updateSoundIcon();
       await loadBotFeeds();
       renderFeed();
     });
