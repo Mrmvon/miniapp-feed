@@ -65,14 +65,41 @@
       background: #07080c;
     }
 
+    /* Blurred ambient backdrop when contain mode is active */
+    .reel-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(28px) saturate(1.25) brightness(0.45);
+      transform: scale(1.12);
+      pointer-events: none;
+      display: none;
+      z-index: 1;
+    }
+
     .reel-canvas,
     .reel-media {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      max-width: 100%;
+      max-height: 100%;
       object-fit: cover;
+      object-position: center center;
       display: block;
+    }
+
+    .reel-media.fit-cover {
+      object-fit: cover;
+      z-index: 2;
+    }
+
+    .reel-media.fit-contain {
+      object-fit: contain;
+      z-index: 2;
     }
 
     .scrim-top {
@@ -224,7 +251,6 @@
           aria-label="Toggle mute"
           class="pointer-events-auto w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/90 hover:bg-black/75 transition"
         >
-          <!-- Muted icon shown by default -->
           <svg id="soundIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
@@ -353,7 +379,6 @@
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isInTelegram = Boolean(tg && tg.initData && tg.initData.length > 0);
 
-    // Capture Telegram startapp referral param (works inside Telegram & via ?startapp= in browser)
     function getStartParam() {
       const tgParam = tg?.initDataUnsafe?.start_param;
       if (tgParam && typeof tgParam === "string" && tgParam.trim()) {
@@ -444,6 +469,7 @@
         mediaType: "canvas",
         mediaUrl: "",
         poster: "",
+        fit: "auto",
         sceneType: "neon-pulse",
         accent: "#fe2c55",
         secondary: "#25f4ee",
@@ -484,10 +510,21 @@
       return "./" + trimmed.replace(/^\/+/, "");
     }
 
+    function detectMediaType(url, explicitType) {
+      if (explicitType) {
+        const t = String(explicitType).toLowerCase();
+        if (t === "gif" || t === "image" || t === "video" || t === "canvas") return t;
+      }
+      const lower = (url || "").toLowerCase();
+      if (!lower) return "canvas";
+      if (lower.endsWith(".gif")) return "gif";
+      if (/\.(png|jpe?g|webp|avif)(\?|$)/.test(lower)) return "image";
+      return "video";
+    }
+
     function normalizeVideoReel(item, index, defaultApp) {
       const resolvedUrl = resolveRepoUrl(item.url || item.mediaUrl || item.video_url || "");
-      const lower = resolvedUrl.toLowerCase();
-      const mediaType = lower.endsWith(".gif") ? "gif" : resolvedUrl ? "video" : "canvas";
+      const mediaType = detectMediaType(resolvedUrl, item.mediaType || item.type);
       const rawAffiliateUrl =
         (item.affiliate_url && item.affiliate_url.trim()) ||
         (defaultApp && defaultApp.url) ||
@@ -497,6 +534,8 @@
         ? `${defaultApp.icon || "★"} ${defaultApp.name}`
         : item.title || "Open Mini App";
       const commissionBadge = defaultApp?.stars_rate || "Stars RevShare";
+      const rawFit = (item.fit || "auto").toLowerCase();
+      const fit = ["auto", "cover", "contain"].includes(rawFit) ? rawFit : "auto";
 
       return {
         id: `vid-${item.id ?? index + 1}`,
@@ -504,6 +543,7 @@
         mediaType,
         mediaUrl: resolvedUrl,
         poster: resolveRepoUrl(item.poster || item.thumb || ""),
+        fit,
         sceneType: index % 2 === 0 ? "neon-pulse" : "ai-aurora",
         accent: index % 2 === 0 ? "#fe2c55" : "#a855f7",
         secondary: index % 2 === 0 ? "#25f4ee" : "#38bdf8",
@@ -546,7 +586,6 @@
         const rawList = Array.isArray(vidData) ? vidData : vidData.videos || [];
 
         if (rawList.length) {
-          // Sort newest first by created_at (fallback to id descending)
           const sorted = [...rawList].sort((a, b) => {
             const diff = (Number(b.created_at) || 0) - (Number(a.created_at) || 0);
             if (diff !== 0) return diff;
@@ -654,9 +693,10 @@
 
       if (hasUrl && reel.mediaType === "video") {
         return `
+          ${reel.poster ? `<img id="backdrop-${reel.id}" class="reel-backdrop" src="${escapeHtml(reel.poster)}" alt="" aria-hidden="true" />` : ""}
           <video
             id="media-${reel.id}"
-            class="reel-media"
+            class="reel-media fit-cover"
             src="${escapeHtml(reel.mediaUrl)}"
             ${reel.poster ? `poster="${escapeHtml(reel.poster)}"` : ""}
             playsinline
@@ -674,11 +714,12 @@
         `;
       }
 
-      if (hasUrl && reel.mediaType === "gif") {
+      if (hasUrl && (reel.mediaType === "gif" || reel.mediaType === "image")) {
         return `
+          <img id="backdrop-${reel.id}" class="reel-backdrop" src="${escapeHtml(reel.mediaUrl)}" alt="" aria-hidden="true" />
           <img
             id="media-${reel.id}"
-            class="reel-media"
+            class="reel-media fit-cover"
             src="${escapeHtml(reel.mediaUrl)}"
             alt="${escapeHtml(reel.creatorName)}"
             loading="lazy"
@@ -691,9 +732,46 @@
       return fallbackCanvas;
     }
 
+    function applySmartMediaSizing(reel) {
+      const el = document.getElementById(`media-${reel.id}`);
+      const backdrop = document.getElementById(`backdrop-${reel.id}`);
+      const container = document.getElementById(reel.id);
+      if (!el || !container) return;
+
+      const preferredFit = reel.fit || "auto";
+      const containerRatio = (container.clientWidth || 1) / (container.clientHeight || 1);
+
+      const decide = (natW, natH) => {
+        if (!natW || !natH) return;
+        const mediaRatio = natW / natH;
+        const ratioDelta = Math.max(mediaRatio / containerRatio, containerRatio / mediaRatio);
+
+        let useContain = false;
+        if (preferredFit === "contain") useContain = true;
+        else if (preferredFit === "cover") useContain = false;
+        else useContain = ratioDelta > 1.45;
+
+        el.classList.toggle("fit-contain", useContain);
+        el.classList.toggle("fit-cover", !useContain);
+        if (backdrop) {
+          backdrop.style.display = useContain ? "block" : "none";
+        }
+      };
+
+      if (el.tagName === "VIDEO") {
+        if (el.videoWidth && el.videoHeight) decide(el.videoWidth, el.videoHeight);
+        el.addEventListener("loadedmetadata", () => decide(el.videoWidth, el.videoHeight), { once: true });
+      } else if (el.tagName === "IMG") {
+        if (el.complete && el.naturalWidth) decide(el.naturalWidth, el.naturalHeight);
+        el.addEventListener("load", () => decide(el.naturalWidth, el.naturalHeight), { once: true });
+      }
+    }
+
     function handleMediaError(reelId) {
       const mediaEl = document.getElementById(`media-${reelId}`);
+      const backdropEl = document.getElementById(`backdrop-${reelId}`);
       if (mediaEl) mediaEl.style.display = "none";
+      if (backdropEl) backdropEl.style.display = "none";
       const ctrl = canvasControllers.get(reelId);
       if (ctrl && !ctrl.active) {
         ctrl.active = true;
@@ -876,6 +954,7 @@
 
       attachTapListeners(items);
       attachProgressListeners(items);
+      items.forEach(applySmartMediaSizing);
       setupCanvasesAndObserver(items);
     }
 
@@ -1461,6 +1540,7 @@
           canvas.width = Math.floor(w * dpr);
           canvas.height = Math.floor(h * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          applySmartMediaSizing(reel);
         }
 
         resizeCanvas();
