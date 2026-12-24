@@ -1,541 +1,672 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#07080c">
+<meta name="theme-color" content="#08090d">
 <title>TokStar</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.tailwindcss.com"></script>
 
 <style>
-:root{--nav:64px;--bg:#07080c;--accent:#fe2c55;--cyan:#25f4ee}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:system-ui,sans-serif}
-button{cursor:pointer}
-.feed{position:relative;width:100%;height:calc(100% - var(--nav));overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+:root{
+  --bg:#08090d;
+  --panel:#11131b;
+  --panel2:#191c27;
+  --text:#f5f5fa;
+  --muted:#9295a5;
+  --accent:#a78bfa;
+  --border:#292c39;
+  --nav:65px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;width:100%;height:100%;
+  background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  overflow:hidden;
+}
+button{font:inherit;cursor:pointer}
+button:focus{outline:none}
+#app{height:100%;width:100%;position:relative;overflow:hidden}
+
+/* HEADER */
+header{
+  position:fixed;top:0;left:0;right:0;
+  z-index:50;background:rgba(8,9,13,.97);
+  border-bottom:1px solid var(--border);
+  padding:10px 14px 0;
+}
+.brand-row{
+  height:34px;display:flex;align-items:center;
+  justify-content:space-between;
+}
+.logo{font-size:22px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--accent)}
+.header-right{font-size:12px;color:var(--muted)}
+.top-tabs{
+  display:flex;gap:9px;align-items:center;
+  overflow-x:auto;padding:10px 0 11px;
+  scrollbar-width:none;
+}
+.top-tabs::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex:1;min-width:85px;
+  padding:10px 13px;border:1px solid var(--border);
+  border-radius:10px;background:#151722;
+  color:#b9bbca;font-weight:800;font-size:14px;
+}
+.tab-btn.active{
+  background:var(--accent);color:#100b1b;
+  border-color:var(--accent);
+}
+
+/* PAGE AREA */
+.page{
+  position:absolute;top:103px;bottom:var(--nav);
+  left:0;right:0;overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+.page::-webkit-scrollbar{display:none}
+[hidden]{display:none!important}
+
+/* HOME */
+.home-intro{padding:17px 15px 8px}
+.home-intro h1{font-size:23px;margin:0 0 5px}
+.home-intro p{color:var(--muted);font-size:13px;margin:0}
+.home-section{padding:13px 0 19px}
+.section-heading{
+  padding:0 15px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.section-heading h2{font-size:18px;margin:0;font-weight:900}
+.section-link{
+  color:var(--accent);background:transparent;border:0;
+  font-weight:800;font-size:13px;padding:7px 0 7px 10px;
+}
+.preview-rail{
+  display:flex;gap:11px;overflow-x:auto;
+  padding:0 15px 8px;
+  scrollbar-width:none;
+}
+.preview-rail::-webkit-scrollbar{display:none}
+.preview-card{
+  flex:0 0 135px;width:135px;
+  border:1px solid var(--border);
+  background:var(--panel);border-radius:12px;
+  overflow:hidden;position:relative;
+  cursor:pointer;
+}
+.preview-media{
+  width:100%;height:185px;display:block;
+  object-fit:contain;background:#050609;
+}
+.preview-caption{
+  padding:8px;font-size:12px;color:#e5e5ed;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.preview-tag{
+  position:absolute;top:8px;left:8px;
+  padding:4px 7px;border-radius:6px;
+  background:rgba(0,0,0,.7);font-size:10px;
+  font-weight:800;
+}
+.empty-preview{
+  margin:0 15px;padding:24px 15px;
+  border:1px dashed var(--border);
+  border-radius:12px;color:var(--muted);
+  text-align:center;font-size:13px;
+}
+.home-divider{height:1px;background:var(--border);margin:0 15px}
+
+/* FEED */
+.feed{
+  height:100%;overflow-y:auto;
+  scroll-snap-type:y mandatory;
+  scrollbar-width:none;
+}
 .feed::-webkit-scrollbar{display:none}
-.reel{position:relative;width:100%;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:var(--bg)}
-.media,.canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.media{object-fit:contain;object-position:center;z-index:2;background:#07080c}
-.backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.35);transform:scale(1.12);z-index:1;pointer-events:none}
-.scrim-t{position:absolute;top:0;left:0;right:0;height:130px;background:linear-gradient(to bottom,rgba(0,0,0,.72),transparent);pointer-events:none;z-index:10}
-.scrim-b{position:absolute;bottom:0;left:0;right:0;height:320px;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,.35),transparent);pointer-events:none;z-index:10}
-.bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffffff30;z-index:25}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--accent))}
-.icon-btn{width:44px;height:44px;border-radius:50%;background:#0008;backdrop-filter:blur(12px);border:1px solid #ffffff25;display:flex;align-items:center;justify-content:center}
-.heart{position:absolute;pointer-events:none;z-index:30;font-size:65px;animation:hb .85s forwards}
-@keyframes hb{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-90%) scale(1.4)}}
-.disc{animation:sp 5s linear infinite}
-.paused{animation-play-state:paused}
-@keyframes sp{to{transform:rotate(360deg)}}
-.sheet{transition:transform .28s cubic-bezier(.22,1,.36,1)}
-.tab-active{color:#fff!important;text-decoration:underline;text-decoration-color:#fe2c55;text-underline-offset:6px}
-.media-error{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;color:#ffffff90;font-size:13px}
+.post{
+  min-height:100%;height:100%;
+  position:relative;scroll-snap-align:start;
+  display:flex;align-items:center;justify-content:center;
+  background:#050609;overflow:hidden;
+}
+.post-media{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;background:#050609;
+}
+.post-shade{
+  position:absolute;inset:35% 0 0;
+  background:linear-gradient(transparent,rgba(0,0,0,.8));
+  pointer-events:none;
+}
+.post-info{
+  position:absolute;bottom:17px;left:14px;right:75px;
+  z-index:3;text-shadow:0 1px 5px #000;
+}
+.creator-name{font-size:15px;font-weight:900;margin-bottom:7px}
+.post-caption{font-size:14px;line-height:1.4;white-space:pre-wrap}
+.post-actions{
+  position:absolute;right:13px;bottom:35px;z-index:4;
+  display:flex;flex-direction:column;gap:19px;
+  align-items:center;
+}
+.action-btn{
+  border:0;background:rgba(15,15,20,.65);
+  color:white;border-radius:50%;width:43px;height:43px;
+  font-size:19px;
+}
+.action-label{font-size:10px;text-align:center;color:white;margin-top:3px}
+.action-wrap{text-align:center}
+.empty-feed{
+  padding:45px 20px;text-align:center;color:var(--muted);
+}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;height:var(--nav);
+  z-index:60;background:rgba(12,13,19,.98);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav-btn{
+  flex:1;border:0;background:transparent;color:var(--muted);
+  font-size:11px;padding:8px 2px;
+}
+.nav-btn b{display:block;font-size:20px;margin-bottom:3px}
+.nav-btn.active{color:var(--accent)}
+
+/* SHEETS */
+.overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(0,0,0,.72);display:flex;
+  align-items:flex-end;
+}
+.sheet{
+  width:100%;max-height:82%;overflow-y:auto;
+  background:#12141d;border-radius:20px 20px 0 0;
+  padding:20px 17px 35px;
+}
+.sheet h2{margin:0 0 15px;font-size:20px}
+.sheet p{color:var(--muted);font-size:13px}
+.sheet-close{
+  float:right;border:0;background:#272a37;color:white;
+  border-radius:50%;width:32px;height:32px;
+}
+.sheet-item{
+  padding:13px 4px;border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+.sheet-item button{
+  float:right;background:var(--panel2);color:var(--accent);
+  border:0;border-radius:8px;padding:7px 12px;
+}
 </style>
 </head>
 
 <body>
-<svg class="hidden" aria-hidden="true">
-<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.3 6.3a4.5 4.5 0 000 6.4L12 20.4l7.7-7.7a4.5 4.5 0 00-6.4-6.4L12 7.6l-1.3-1.3a4.5 4.5 0 00-6.4 0z"/></symbol>
-<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.4-4 8-9 8a9.9 9.9 0 01-4.3-.9L3 20l1.4-3.7A8 8 0 013 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></symbol>
-<symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></symbol>
-<symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.7 13.3a3 3 0 110-2.6m0 2.6l6.6 3.3m0-9.2l-6.6 3.3m6.6-3.3a3 3 0 105.4-2.7 3 3 0 00-5.4 2.7zm0 9.3a3 3 0 105.4 2.7 3 3 0 00-5.4-2.7z"/></symbol>
-</svg>
+<div id="app">
 
-<div id="app" class="relative w-full h-full flex flex-col overflow-hidden">
+<header>
+  <div class="brand-row">
+    <div class="logo">Tok<span>Star</span></div>
+    <div class="header-right">Discover your stars ✦</div>
+  </div>
 
-<header class="fixed top-0 inset-x-0 z-30 pt-3 px-2 flex items-center justify-between gap-1 pointer-events-none">
-<div class="pointer-events-auto inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/55 border border-white/15 text-[10px] max-w-[78px] shrink-0">
-<span id="envDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-<span id="envLabel" class="truncate">Preview</span>
-</div>
-
-<nav class="pointer-events-auto flex flex-1 min-w-0 items-center justify-center gap-0.5 px-1 py-1 rounded-full bg-black/50 border border-white/10 overflow-x-auto whitespace-nowrap">
-<button id="tab-foryou" onclick="switchTab('foryou')" class="shrink-0 px-2 py-1 text-[11px] font-bold">For You</button>
-<button id="tab-videos" onclick="switchTab('videos')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-white/65">Videos</button>
-<button id="tab-pics" onclick="switchTab('pics')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-white/65">Pics</button>
-<button id="tab-affiliate" onclick="switchTab('affiliate')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-amber-300">Stars ★</button>
-</nav>
-
-<button id="btnSound" onclick="toggleMute()" class="pointer-events-auto w-8 h-8 shrink-0 rounded-full bg-black/55 border border-white/15">🔇</button>
+  <nav class="top-tabs">
+    <button class="tab-btn active" id="tab-videos" onclick="switchTab('videos')">▶ Videos</button>
+    <button class="tab-btn" id="tab-pics" onclick="switchTab('pics')">▧ Pics</button>
+    <button class="tab-btn" id="tab-stars" onclick="switchTab('stars')">★ Stars</button>
+  </nav>
 </header>
 
-<button id="btnTop" onclick="scrollTopFeed()" class="fixed left-3 bottom-20 z-30 hidden items-center gap-1 px-3 py-2 rounded-full bg-black/70 border border-white/20 text-xs">↑ Top</button>
-<div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900 border border-white/15 text-xs opacity-0 pointer-events-none transition"></div>
-<main id="feed" class="feed"></main>
+<!-- HOME PAGE -->
+<main class="page" id="homePage">
+  <div class="home-intro">
+    <h1>Welcome to TokStar</h1>
+    <p>Explore videos, GIFs and pictures from creators.</p>
+  </div>
 
-<footer style="height:var(--nav)" class="fixed bottom-0 inset-x-0 z-30 bg-[#07080c]/95 border-t border-white/10 flex items-center justify-around text-[11px]">
-<button onclick="nav('home')" class="flex flex-col items-center gap-1 px-3 py-1"><span>🏠</span><span>Home</span></button>
-<button onclick="nav('discover')" class="flex flex-col items-center gap-1 px-3 py-1"><span>🔎</span><span>Discover</span></button>
-<button onclick="nav('create')" class="px-4 h-9 rounded-xl bg-gradient-to-r from-[#25f4ee] via-white to-[#fe2c55] p-[2px]"><span class="w-full h-full bg-[#07080c] rounded-[10px] flex items-center justify-center text-base font-bold">+</span></button>
-<button onclick="nav('saved')" class="flex flex-col items-center gap-1 px-3 py-1"><span>🔖</span><span>Saved</span></button>
-<button onclick="nav('profile')" class="flex flex-col items-center gap-1 px-3 py-1"><span>👤</span><span>Profile</span></button>
-</footer>
+  <section class="home-section">
+    <div class="section-heading">
+      <h2>▶ Videos</h2>
+      <button class="section-link" onclick="switchTab('videos')">Videos →</button>
+    </div>
+    <div class="preview-rail" id="videoPreviews">
+      <div class="empty-preview">Loading videos...</div>
+    </div>
+  </section>
 
-<div id="commentModal" class="fixed inset-0 z-50 hidden flex-col justify-end">
-<div onclick="closeComments()" class="absolute inset-0 bg-black/70"></div>
-<div id="commentPanel" class="sheet relative z-10 w-full max-h-[76vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
-<div class="p-3 border-b border-white/10 flex items-center justify-between">
-<span></span><h2 id="commentTitle" class="text-sm font-bold">Comments</h2>
-<button onclick="closeComments()">✕</button>
-</div>
-<div id="commentList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-<form onsubmit="submitComment(event)" class="p-3 pb-5 border-t border-white/10 flex gap-2">
-<input id="commentInput" maxlength="240" placeholder="Add a comment..." class="flex-1 px-3.5 py-2 rounded-full bg-white/10 text-sm outline-none">
-<button class="px-4 py-2 rounded-full bg-[#fe2c55] text-sm font-semibold">Post</button>
-</form>
-</div>
+  <div class="home-divider"></div>
+
+  <section class="home-section">
+    <div class="section-heading">
+      <h2>▧ Pics</h2>
+      <button class="section-link" onclick="switchTab('pics')">Pics →</button>
+    </div>
+    <div class="preview-rail" id="picPreviews">
+      <div class="empty-preview">Loading pictures...</div>
+    </div>
+  </section>
+
+  <div class="home-divider"></div>
+
+  <section class="home-section">
+    <div class="section-heading">
+      <h2>★ TokStar</h2>
+    </div>
+    <div style="padding:0 15px;color:#a5a6b4;font-size:13px;line-height:1.6">
+      A place to discover creators and enjoy their content.
+    </div>
+  </section>
+</main>
+
+<!-- FEED PAGE -->
+<main class="page" id="feedPage" hidden>
+  <div class="feed" id="feed"></div>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="nav('home')">
+    <b>⌂</b>Home
+  </button>
+  <button class="nav-btn" id="nav-discover" onclick="nav('discover')">
+    <b>⌕</b>Discover
+  </button>
+  <button class="nav-btn" id="nav-create" onclick="nav('create')">
+    <b>＋</b>Create
+  </button>
+  <button class="nav-btn" id="nav-saved" onclick="nav('saved')">
+    <b>♡</b>Saved
+  </button>
+  <button class="nav-btn" id="nav-profile" onclick="nav('profile')">
+    <b>♙</b>Profile
+  </button>
+</nav>
+
+<div id="overlay" class="overlay" hidden onclick="closeSheet(event)">
+  <div class="sheet" id="sheet">
+    <button class="sheet-close" onclick="closeSheet()">✕</button>
+    <div id="sheetContent"></div>
+  </div>
 </div>
 
-<div id="sheetModal" class="fixed inset-0 z-50 hidden flex-col justify-end">
-<div onclick="closeSheet()" class="absolute inset-0 bg-black/70"></div>
-<div id="sheetPanel" class="sheet relative z-10 w-full max-h-[80vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
-<div class="p-3 border-b border-white/10 flex items-center justify-between">
-<span></span><h2 id="sheetTitle" class="text-sm font-bold">Hub</h2>
-<button onclick="closeSheet()">✕</button>
-</div>
-<div id="sheetBody" class="flex-1 overflow-y-auto p-4 pb-8 space-y-3 text-xs"></div>
-</div>
-</div>
 </div>
 
 <script>
-const API_URL="https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
-const WORKER_BASE="https://tokstar-bot.emailmfoniso.workers.dev";
-const APPS_URL="./apps.json";
-const VIDEOS_URL="./videos.json";
-const KEY="tokstar_last_reel_v1";
+const API_URL = "https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
 
-const TABS=["foryou","videos","pics","affiliate"];
-const tg=window.Telegram?.WebApp||null;
-const inTg=Boolean(tg?.initData?.length);
-const START_PARAM=(tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("startapp")||new URLSearchParams(location.search).get("ref")||"").trim();
-
-const REELS=[];
-let APPS=[];
-let observer=null;
-let commentReelId=null;
-let toastTimer=null;
-const times=new Map();
-const tabLast=new Map();
-
-const state={tab:"foryou",activeId:"",paused:new Set(),muted:true};
-
-const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":String(n);
-
-function resolveUrl(u){
-if(!u)return "";
-u=String(u).trim();
-if(/^https?:\/\//i.test(u))return u;
-if(u.startsWith("/media/"))return WORKER_BASE+u;
-if(u.startsWith("media/"))return WORKER_BASE+"/"+u;
-return "./"+u.replace(/^\/+/,"");
-}
-
-function detectType(url,type){
-const t=String(type||"").toLowerCase().trim();
-const u=String(url||"").toLowerCase().split("?")[0];
-if(t.includes("gif")||t.includes("animation")||u.endsWith(".gif"))return "gif";
-if(t.includes("video")||/\.(mp4|webm|mov|m4v|m3u8)$/.test(u))return "video";
-if(t.includes("image")||t.includes("photo")||t.includes("picture")||t==="pic"||/\.(png|jpe?g|webp|avif|bmp)$/.test(u))return "image";
-return url?"video":"canvas";
-}
-
-function toast(msg){
-const el=document.getElementById("toast");
-el.textContent=msg;
-el.classList.remove("opacity-0");
-clearTimeout(toastTimer);
-toastTimer=setTimeout(()=>el.classList.add("opacity-0"),2200);
-}
-
-function withRef(u){
-if(!u||!START_PARAM)return u;
-try{const p=new URL(u);p.searchParams.set("startapp",START_PARAM);return p.toString()}
-catch{return u+(u.includes("?")?"&":"?")+"startapp="+encodeURIComponent(START_PARAM)}
-}
-
-function loadPos(){
-try{
-const d=JSON.parse(localStorage.getItem(KEY)||"null");
-if(!d)return;
-Object.entries(d.times||{}).forEach(([k,v])=>times.set(k,+v||0));
-Object.entries(d.tabs||{}).forEach(([k,v])=>{if(TABS.includes(k))tabLast.set(k,v)});
-if(TABS.includes(d.tab))state.tab=d.tab;
-if(d.reelId)state.activeId=d.reelId;
-}catch{}
-}
-
-function savePos(id,t=null){
-try{
-if(id&&Number.isFinite(t)&&t>=0)times.set(id,t);
-if(id)tabLast.set(state.tab,id);
-localStorage.setItem(KEY,JSON.stringify({tab:state.tab,reelId:id||state.activeId,tabs:Object.fromEntries(tabLast),times:Object.fromEntries(times)}));
-}catch{}
-}
-
-function flushPos(){
-const v=document.getElementById("media-"+state.activeId);
-savePos(state.activeId,v?.tagName==="VIDEO"?v.currentTime:null);
-}
-document.addEventListener("visibilitychange",()=>{if(document.hidden)flushPos()});
-window.addEventListener("pagehide",flushPos);
-
-function normalizePost(v,i){
-const url=resolveUrl(v.media_url||v.url||v.mediaUrl||v.video_url||v.image_url||"");
-const mediaType=detectType(url,v.content_type||v.mediaType||v.type);
-const username=v.creator_username||v.creator||"Sylar";
-return{
-id:"post-"+(v.id??i+1),
-mediaType,mediaUrl:url,
-poster:resolveUrl(v.poster||v.thumb||""),
-creator:username.startsWith("@")?username:"@"+username,
-creatorName:v.creator_display_name||v.creatorName||username,
-caption:v.text_content||v.caption||"",
-audioTitle:mediaType==="gif"?"GIF":mediaType==="image"?"Photo":"Original Audio",
-likes:0,liked:false,following:false,bookmarked:false,comments:[],
-ctaLabel:"",commissionBadge:"",affiliateUrl:""
+const state = {
+  posts: [],
+  tab: "videos",
+  currentPage: "home",
+  saved: JSON.parse(localStorage.getItem("tokstar_saved") || "[]"),
+  liked: JSON.parse(localStorage.getItem("tokstar_liked") || "[]")
 };
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
-function normalizeLocalVideo(v,i){
-const url=resolveUrl(v.url||v.mediaUrl||v.video_url||v.image_url||"");
-const mediaType=detectType(url,v.mediaType||v.content_type||v.type);
-return{
-id:"local-"+(v.id??i+1),mediaType,mediaUrl:url,
-poster:resolveUrl(v.poster||v.thumb||""),
-creator:v.creator||"@Sylar",
-creatorName:v.creatorName||v.title||"TokStar Creator",
-caption:v.caption||v.text_content||v.title||"",
-audioTitle:mediaType==="gif"?"GIF":mediaType==="image"?"Photo":"Original Audio",
-likes:0,liked:false,following:false,bookmarked:false,comments:[],
-ctaLabel:"",commissionBadge:"",affiliateUrl:""
-};
+function shuffle(items){
+  const arr = [...items];
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function normalizePost(p){
+  const type = String(p.content_type || p.type || "").toLowerCase();
+  const url = p.media_url || p.url || p.media || "";
+  const lower = String(url).split("?")[0].toLowerCase();
+
+  let mediaType = "text";
+  if(type.includes("video") || /\.(mp4|webm|mov|m4v)$/i.test(lower)){
+    mediaType = "video";
+  }else if(type.includes("gif") || /\.gif$/i.test(lower)){
+    mediaType = "gif";
+  }else if(type.includes("image") || /\.(jpg|jpeg|png|webp|avif)$/i.test(lower)){
+    mediaType = "image";
+  }
+
+  if(mediaType === "text" && url){
+    mediaType = "image";
+  }
+
+  return {
+    id:String(p.id ?? Math.random().toString(36).slice(2)),
+    creator:p.creator_display_name || p.creator_username || "TokStar Creator",
+    username:p.creator_username || "",
+    caption:p.text_content || p.caption || "",
+    url,
+    mediaType,
+    created:p.created_at || ""
+  };
+}
+
+function videoItems(){
+  return state.posts.filter(p =>
+    p.url && (p.mediaType === "video" || p.mediaType === "gif")
+  );
+}
+
+function picItems(){
+  return state.posts.filter(p => p.url && p.mediaType === "image");
 }
 
 async function loadFeeds(){
-APPS=[];
-try{
-const a=await fetch(APPS_URL+"?t="+Date.now(),{cache:"no-store"});
-if(a.ok){const d=await a.json();APPS=Array.isArray(d)?d:(d.apps||[])}
-}catch(e){console.log("Apps load:",e)}
+  try{
+    const response = await fetch(API_URL + "?refresh=" + Date.now(), {
+      method:"GET",
+      cache:"no-store"
+    });
+    if(!response.ok) throw new Error("API response " + response.status);
 
-let loaded=false;
-try{
-const response=await fetch(API_URL+"?refresh="+Date.now(),{cache:"no-store"});
-if(!response.ok)throw new Error("API HTTP "+response.status);
-const data=await response.json();
-const posts=Array.isArray(data)?data:(data.posts||[]);
-const normalized=posts.map(normalizePost).filter(p=>p.mediaUrl&&["video","gif","image"].includes(p.mediaType));
-normalized.sort((a,b)=>parseInt(b.id.replace("post-",""))-parseInt(a.id.replace("post-","")));
-if(normalized.length){REELS.splice(0,REELS.length,...normalized);loaded=true}
-}catch(e){console.error("TokStar API:",e);toast("Could not connect to TokStar API")}
+    const data = await response.json();
+    const posts = Array.isArray(data) ? data : (data.posts || []);
 
-if(!loaded){
-try{
-const response=await fetch(VIDEOS_URL+"?t="+Date.now(),{cache:"no-store"});
-if(response.ok){
-const d=await response.json();
-const raw=Array.isArray(d)?d:(d.videos||[]);
-const normalized=raw.map(normalizeLocalVideo).filter(p=>p.mediaUrl&&["video","gif","image"].includes(p.mediaType));
-REELS.splice(0,REELS.length,...normalized);
-}
-}catch(e){console.error("Local feed:",e)}
+    state.posts = posts.map(normalizePost).filter(p => p.url);
+    renderHome();
+  }catch(error){
+    console.error("TokStar loading error:",error);
+    $("videoPreviews").innerHTML =
+      '<div class="empty-preview">Could not load videos. Please refresh.</div>';
+    $("picPreviews").innerHTML =
+      '<div class="empty-preview">Could not load pictures. Please refresh.</div>';
+  }
 }
 
-if(!state.activeId||!REELS.some(r=>r.id===state.activeId))state.activeId=filtered()[0]?.id||REELS[0]?.id||"";
+/* HOME PREVIEWS */
+function renderHome(){
+  const videos = shuffle(videoItems()).slice(0,8);
+  const pics = shuffle(picItems()).slice(0,8);
+
+  $("videoPreviews").innerHTML = videos.length
+    ? videos.map(p => previewCard(p)).join("")
+    : '<div class="empty-preview">No videos or GIFs available yet.</div>';
+
+  $("picPreviews").innerHTML = pics.length
+    ? pics.map(p => previewCard(p)).join("")
+    : '<div class="empty-preview">No pictures available yet.</div>';
 }
 
-function filtered(){
-if(state.tab==="videos")return REELS.filter(r=>r.mediaType==="video");
-if(state.tab==="pics")return REELS.filter(r=>r.mediaType==="image");
-if(state.tab==="affiliate")return APPS.map((a,i)=>({
-id:"app-"+i,mediaType:"canvas",mediaUrl:"",
-creator:"★ TokStar Stars",creatorName:a.name||"Mini App",
-caption:a.description||a.name||"Discover this app.",
-likes:+a.clicks||0,liked:false,bookmarked:false,comments:[],
-ctaLabel:(a.icon||"★")+" "+(a.name||"Open App"),
-commissionBadge:a.stars_rate||"Stars",affiliateUrl:withRef(a.url||"")
-}));
-return REELS.filter(r=>r.mediaType==="video"||r.mediaType==="gif");
+function previewCard(p){
+  const media = p.mediaType === "image"
+    ? `<img class="preview-media" src="${escapeHTML(p.url)}" loading="lazy" alt="">`
+    : p.mediaType === "gif"
+      ? `<img class="preview-media" src="${escapeHTML(p.url)}" loading="lazy" alt="">`
+      : `<video class="preview-media" src="${escapeHTML(p.url)}" muted loop playsinline preload="metadata"></video>`;
+
+  const tag = p.mediaType === "gif" ? "GIF" :
+              p.mediaType === "video" ? "VIDEO" : "PIC";
+
+  const target = p.mediaType === "image" ? "pics" : "videos";
+
+  return `
+    <article class="preview-card" onclick="switchTab('${target}','${escapeHTML(p.id)}')">
+      ${media}
+      <span class="preview-tag">${tag}</span>
+      <div class="preview-caption">${escapeHTML(p.creator)}</div>
+    </article>`;
 }
 
+/* TOP TABS */
 function syncTabs(){
-TABS.forEach(t=>{
-const b=document.getElementById("tab-"+t);
-if(b)b.classList.toggle("tab-active",t===state.tab);
-});
+  ["videos","pics","stars"].forEach(tab=>{
+    const btn = $("tab-"+tab);
+    if(btn) btn.classList.toggle("active",state.tab===tab);
+  });
 }
 
-function switchTab(t){
-if(!TABS.includes(t))return;
-flushPos();
-state.tab=t;
-const list=filtered();
-const saved=tabLast.get(t);
-const restore=saved&&list.some(r=>r.id===saved);
-state.activeId=restore?saved:(list[0]?.id||"");
-syncTabs();
-renderFeed(Boolean(restore));
-if(!restore)document.getElementById("feed").scrollTop=0;
-savePos(state.activeId);
+function switchTab(tab, selectedId=""){
+  state.tab = tab;
+  state.currentPage = "feed";
+  $("homePage").hidden = true;
+  $("feedPage").hidden = false;
+  $("feedPage").scrollTop = 0;
+  syncTabs();
+  renderFeed(selectedId);
+  setNavActive("");
 }
 
-function scrollTopFeed(){document.getElementById("feed").scrollTo({top:0,behavior:"smooth"});toast("Back to top")}
-
-function toggleMute(){
-state.muted=!state.muted;
-document.getElementById("btnSound").textContent=state.muted?"🔇":"🔊";
-document.querySelectorAll("video.media").forEach(v=>v.muted=state.muted);
-toast(state.muted?"Videos muted":"Sound enabled");
+function getCurrentItems(){
+  if(state.tab === "pics") return picItems();
+  if(state.tab === "stars") return [];
+  return videoItems();
 }
 
-function mediaHtml(r){
-if(!r.mediaUrl)return `<div class="absolute inset-0 flex items-center justify-center text-6xl">⭐</div>`;
-if(r.mediaType==="video"){
-return `${r.poster?`<img class="backdrop" src="${esc(r.poster)}" alt="">`:""}
-<video id="media-${r.id}" class="media" src="${esc(r.mediaUrl)}" ${r.poster?`poster="${esc(r.poster)}"`:""} playsinline webkit-playsinline loop muted preload="metadata" onerror="mediaErr('${r.id}')"></video>
-<div class="bar"><i id="prog-${r.id}"></i></div>`;
-}
-return `${r.mediaType==="gif"||r.mediaType==="image"?`<img class="backdrop" src="${esc(r.mediaUrl)}" alt="">`:""}
-<img id="media-${r.id}" class="media" src="${esc(r.mediaUrl)}" alt="${esc(r.creatorName)}" loading="eager" onerror="mediaErr('${r.id}')">`;
+/* FEED */
+function renderFeed(selectedId=""){
+  const feed = $("feed");
+
+  if(state.tab === "stars"){
+    feed.innerHTML = `
+      <div class="empty-feed">
+        <h2>★ TokStar</h2>
+        <p>Creator and featured content area.</p>
+        <button class="tab-btn" onclick="nav('home')">Back Home</button>
+      </div>`;
+    return;
+  }
+
+  let items = getCurrentItems();
+
+  if(selectedId){
+    const selected = items.find(p=>p.id===String(selectedId));
+    if(selected) items = [selected,...items.filter(p=>p.id!==selected.id)];
+  }
+
+  if(!items.length){
+    feed.innerHTML = `
+      <div class="empty-feed">
+        <h2>${state.tab==="pics"?"No pictures yet":"No videos yet"}</h2>
+        <p>There is no content in this section at the moment.</p>
+        <button class="tab-btn" onclick="nav('home')">Back Home</button>
+      </div>`;
+    return;
+  }
+
+  feed.innerHTML = items.map(p=>postHTML(p)).join("");
+  setupVideoObserver();
 }
 
-function fitMedia(id){
-const el=document.getElementById("media-"+id);
-if(!el)return;
-el.style.objectFit="contain";
-el.style.objectPosition="center";
+function postHTML(p){
+  const media = p.mediaType === "image" || p.mediaType === "gif"
+    ? `<img class="post-media" src="${escapeHTML(p.url)}" alt="">`
+    : `<video class="post-media" src="${escapeHTML(p.url)}" muted loop playsinline preload="metadata"></video>`;
+
+  const liked = state.liked.includes(p.id);
+  const saved = state.saved.includes(p.id);
+
+  return `
+    <article class="post" id="post-${escapeHTML(p.id)}">
+      ${media}
+      <div class="post-shade"></div>
+
+      <div class="post-info">
+        <div class="creator-name">@${escapeHTML(p.username || p.creator)}</div>
+        <div class="post-caption">${escapeHTML(p.caption)}</div>
+      </div>
+
+      <div class="post-actions">
+        <div class="action-wrap">
+          <button class="action-btn" onclick="toggleLike('${escapeHTML(p.id)}',this)">${liked?"♥":"♡"}</button>
+          <div class="action-label">Like</div>
+        </div>
+        <div class="action-wrap">
+          <button class="action-btn" onclick="toggleSave('${escapeHTML(p.id)}',this)">${saved?"★":"☆"}</button>
+          <div class="action-label">Save</div>
+        </div>
+        <div class="action-wrap">
+          <button class="action-btn" onclick="sharePost('${escapeHTML(p.id)}')">↗</button>
+          <div class="action-label">Share</div>
+        </div>
+      </div>
+    </article>`;
 }
 
-window.addEventListener("resize",()=>document.querySelectorAll(".reel").forEach(x=>fitMedia(x.id)));
+function setupVideoObserver(){
+  const videos = document.querySelectorAll("#feed video");
 
-function mediaErr(id){
-const el=document.getElementById("media-"+id);
-if(el)el.style.display="none";
-const box=document.getElementById(id);
-if(box&&!box.querySelector(".media-error")){
-const msg=document.createElement("div");
-msg.className="media-error";
-msg.textContent="This media could not be loaded. Please try again later.";
-box.appendChild(msg);
-}
-}
+  if(!("IntersectionObserver" in window)){
+    videos.forEach(v=>v.play().catch(()=>{}));
+    return;
+  }
 
-function renderFeed(restore=false){
-if(observer){observer.disconnect();observer=null}
-const feed=document.getElementById("feed");
-const list=filtered();
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      const video = entry.target;
+      if(entry.isIntersecting && entry.intersectionRatio >= 0.6){
+        video.play().catch(()=>{});
+      }else{
+        video.pause();
+      }
+    });
+  },{threshold:[0,0.6,1]});
 
-if(!list.length){
-let label=state.tab==="pics"?"pictures":state.tab==="videos"?"videos":state.tab==="affiliate"?"Stars apps":"videos or GIFs";
-feed.innerHTML=`<div class="reel flex flex-col items-center justify-center gap-3 p-6 text-center"><div class="text-4xl">${state.tab==="pics"?"🖼️":state.tab==="videos"?"🎬":state.tab==="affiliate"?"⭐":"🎥"}</div><div class="text-sm font-bold">No ${label} yet</div><p class="text-xs text-white/50">New content will appear here when available.</p><button onclick="switchTab('foryou')" class="px-4 py-2 rounded-full bg-[#fe2c55] text-xs font-bold">For You</button></div>`;
-return;
+  videos.forEach(v=>observer.observe(v));
 }
 
-feed.innerHTML=list.map(r=>{
-const p=state.paused.has(r.id);
-return `<article id="${r.id}" class="reel">
-${mediaHtml(r)}
-<div class="scrim-t"></div><div class="scrim-b"></div>
-<div data-tap="${r.id}" class="absolute inset-0 z-10"></div>
-<div id="pause-${r.id}" class="${p?"":"hidden"} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-4 py-2 rounded-full bg-black/65 text-xs pointer-events-none">Paused</div>
-<aside class="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-3.5">
-<button onclick="toggleFollow('${r.id}')" class="icon-btn font-extrabold text-sm bg-gradient-to-tr from-[#fe2c55] to-[#25f4ee] text-black">${esc(r.creator.slice(1,3).toUpperCase()||"TS")}</button>
-<button onclick="toggleLike('${r.id}')" class="flex flex-col items-center gap-1"><span class="icon-btn ${r.liked?"text-[#fe2c55]":""}"><svg class="w-6 h-6" fill="${r.liked?"currentColor":"none"}"><use href="#i-heart"/></svg></span><span id="lk-${r.id}" class="text-[11px]">${fmt(r.likes)}</span></button>
-<button onclick="openComments('${r.id}')" class="flex flex-col items-center gap-1"><span class="icon-btn"><svg class="w-6 h-6"><use href="#i-chat"/></svg></span><span id="cm-${r.id}" class="text-[11px]">${r.comments.length}</span></button>
-<button onclick="toggleSave('${r.id}')" class="flex flex-col items-center gap-1"><span class="icon-btn"><svg class="w-6 h-6"><use href="#i-save"/></svg></span><span id="sv-${r.id}" class="text-[11px]">${r.bookmarked?"Saved":"Save"}</span></button>
-<button onclick="shareReel('${r.id}')" class="flex flex-col items-center gap-1"><span class="icon-btn"><svg class="w-6 h-6"><use href="#i-share"/></svg></span><span class="text-[11px]">Share</span></button>
-<div id="disc-${r.id}" class="w-10 h-10 rounded-full bg-neutral-800 border-2 border-white/25 flex items-center justify-center disc ${p?"paused":""}"><span class="w-3.5 h-3.5 rounded-full bg-[#fe2c55]"></span></div>
-</aside>
-<div class="absolute left-3.5 right-20 bottom-4 z-20 flex flex-col gap-1.5">
-<div class="flex items-center gap-2"><span class="text-sm font-bold">${esc(r.creator)}</span>${r.commissionBadge?`<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-[10px] text-amber-200">${esc(r.commissionBadge)}</span>`:""}</div>
-<p class="text-[13px] text-white/95 line-clamp-3">${esc(r.caption)}</p>
-<div class="text-[11px] text-white/75 truncate">♪ ${esc(r.audioTitle||"TokStar")}</div>
-${r.affiliateUrl?`<button onclick="launchApp('${r.id}')" class="mt-1 max-w-xs py-2.5 px-3.5 rounded-xl bg-[#fe2c55] text-xs font-bold">${esc(r.ctaLabel)} →</button>`:""}
-</div>
-</article>`;
-}).join("");
-
-list.forEach(r=>{
-const surf=document.querySelector(`[data-tap="${r.id}"]`);
-let lastTap=0,tapTimer=null;
-surf?.addEventListener("click",e=>{
-const now=Date.now();
-const rect=surf.getBoundingClientRect();
-const x=e.clientX-rect.left,y=e.clientY-rect.top;
-if(now-lastTap<280){
-clearTimeout(tapTimer);lastTap=0;burst(r.id,x,y);
-if(!r.liked){r.liked=true;r.likes++;const lk=document.getElementById("lk-"+r.id);if(lk)lk.textContent=fmt(r.likes)}
-}else{
-lastTap=now;
-tapTimer=setTimeout(()=>{togglePause(r.id);lastTap=0},280);
-}
-});
-
-const v=document.getElementById("media-"+r.id);
-const pg=document.getElementById("prog-"+r.id);
-if(v?.tagName==="VIDEO"){
-v.muted=state.muted;
-v.addEventListener("loadedmetadata",()=>{
-const s=times.get(r.id);
-if(s>0&&s<v.duration-.5)v.currentTime=s;
-fitMedia(r.id);
-});
-v.addEventListener("timeupdate",()=>{
-if(pg&&v.duration)pg.style.width=Math.min(100,v.currentTime/v.duration*100)+"%";
-if(r.id===state.activeId)savePos(r.id,v.currentTime);
-});
-}
-fitMedia(r.id);
-});
-
-observer=new IntersectionObserver(entries=>{
-entries.forEach(en=>{
-const id=en.target.id;
-const v=document.getElementById("media-"+id);
-if(en.isIntersecting&&en.intersectionRatio>=.6){
-state.activeId=id;
-if(v?.tagName==="VIDEO"){
-v.muted=state.muted;
-if(!state.paused.has(id))v.play().catch(()=>{});
-}
-savePos(id,v?.tagName==="VIDEO"?v.currentTime:null);
-}else if(!en.isIntersecting&&v?.tagName==="VIDEO"){
-savePos(id,v.currentTime);v.pause();
-}
-});
-},{root:feed,threshold:[.6]});
-
-list.forEach(r=>{const el=document.getElementById(r.id);if(el)observer.observe(el)});
-
-feed.onscroll=()=>{
-const btn=document.getElementById("btnTop");
-btn.classList.toggle("hidden",feed.scrollTop<=feed.clientHeight*.6);
-btn.classList.toggle("inline-flex",feed.scrollTop>feed.clientHeight*.6);
-};
-
-if(restore&&state.activeId){
-const tgt=document.getElementById(state.activeId);
-if(tgt){
-feed.style.scrollBehavior="auto";
-feed.scrollTop=tgt.offsetTop;
-feed.style.scrollBehavior="";
-}
-}
+/* LIKE / SAVE / SHARE */
+function toggleLike(id,button){
+  if(state.liked.includes(id)){
+    state.liked = state.liked.filter(x=>x!==id);
+    button.textContent = "♡";
+  }else{
+    state.liked.push(id);
+    button.textContent = "♥";
+  }
+  localStorage.setItem("tokstar_liked",JSON.stringify(state.liked));
 }
 
-function burst(id,x,y){
-const el=document.getElementById(id);if(!el)return;
-const d=document.createElement("div");d.className="heart";d.style.left=x+"px";d.style.top=y+"px";d.textContent="♥";el.appendChild(d);setTimeout(()=>d.remove(),900);
+function toggleSave(id,button){
+  if(state.saved.includes(id)){
+    state.saved = state.saved.filter(x=>x!==id);
+    button.textContent = "☆";
+  }else{
+    state.saved.push(id);
+    button.textContent = "★";
+  }
+  localStorage.setItem("tokstar_saved",JSON.stringify(state.saved));
 }
 
-function togglePause(id){
-const v=document.getElementById("media-"+id);
-const p=document.getElementById("pause-"+id);
-const d=document.getElementById("disc-"+id);
-if(state.paused.has(id)){
-state.paused.delete(id);p?.classList.add("hidden");d?.classList.remove("paused");v?.play?.().catch(()=>{});
-}else{
-state.paused.add(id);p?.classList.remove("hidden");d?.classList.add("paused");if(v?.tagName==="VIDEO"){v.pause();savePos(id,v.currentTime)}
-}
+async function sharePost(id){
+  const post = state.posts.find(p=>p.id===id);
+  if(!post) return;
+
+  const shareData = {
+    title:"TokStar",
+    text:post.caption || "Check this out on TokStar",
+    url:location.href
+  };
+
+  if(navigator.share){
+    try{await navigator.share(shareData)}catch(e){}
+  }else if(navigator.clipboard){
+    try{
+      await navigator.clipboard.writeText(location.href);
+      alert("Link copied.");
+    }catch(e){
+      alert("Sharing is not available on this browser.");
+    }
+  }
 }
 
-function toggleLike(id){
-const r=REELS.find(x=>x.id===id);if(!r)return;
-r.liked=!r.liked;r.likes+=r.liked?1:-1;
-const el=document.getElementById("lk-"+id);if(el)el.textContent=fmt(r.likes);
+/* BOTTOM NAV */
+function setNavActive(name){
+  ["home","discover","create","saved","profile"].forEach(item=>{
+    const btn=$("nav-"+item);
+    if(btn) btn.classList.toggle("active",item===name);
+  });
 }
 
-function toggleFollow(id){
-const r=REELS.find(x=>x.id===id);if(!r)return;
-r.following=!r.following;toast(r.following?"Following "+r.creator:"Unfollowed "+r.creator);
+function nav(where){
+  if(where==="home"){
+    state.currentPage="home";
+    $("feedPage").hidden=true;
+    $("homePage").hidden=false;
+    $("homePage").scrollTop=0;
+    renderHome();
+    setNavActive("home");
+    return;
+  }
+
+  setNavActive(where);
+
+  if(where==="discover"){
+    showSheet("Discover",`
+      <h2>Discover creators</h2>
+      <p>Explore the creators currently posting on TokStar.</p>
+      ${[...new Set(state.posts.map(p=>p.creator))].map(name=>
+        `<div class="sheet-item">✦ ${escapeHTML(name)}</div>`
+      ).join("") || "<p>No creators available yet.</p>"}
+    `);
+  }
+
+  if(where==="create"){
+    showSheet("Create",`
+      <h2>Create on TokStar</h2>
+      <p>Content publishing is currently managed through the TokStar admin bot.</p>
+      <p>Open your TokStar Telegram bot to publish a text post, picture, video or GIF.</p>
+    `);
+  }
+
+  if(where==="saved"){
+    const savedPosts=state.posts.filter(p=>state.saved.includes(p.id));
+    showSheet("Saved posts",`
+      <h2>Your saved posts</h2>
+      ${savedPosts.map(p=>`
+        <div class="sheet-item">
+          ${escapeHTML(p.creator)} — ${escapeHTML(p.caption || p.mediaType)}
+          <button onclick="closeSheet();switchTab('${p.mediaType==='image'?'pics':'videos'}','${escapeHTML(p.id)}')">Open</button>
+        </div>
+      `).join("") || "<p>You have not saved any posts yet.</p>"}
+    `);
+  }
+
+  if(where==="profile"){
+    const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    showSheet("Profile",`
+      <h2>Your TokStar profile</h2>
+      <p>${user ? "Telegram user: "+escapeHTML(user.first_name || "User") : "Welcome to TokStar."}</p>
+      <p>Saved posts: ${state.saved.length}</p>
+      <p>Liked posts: ${state.liked.length}</p>
+    `);
+  }
 }
 
-function toggleSave(id){
-const r=REELS.find(x=>x.id===id);if(!r)return;
-r.bookmarked=!r.bookmarked;
-const el=document.getElementById("sv-"+id);if(el)el.textContent=r.bookmarked?"Saved":"Save";
-toast(r.bookmarked?"Saved":"Removed");
+/* SHEET */
+function showSheet(title,content){
+  $("sheetContent").innerHTML=content;
+  $("overlay").hidden=false;
+}
+function closeSheet(event){
+  if(event && event.target!==$("overlay")) return;
+  $("overlay").hidden=true;
 }
 
-function shareReel(id){
-const r=REELS.find(x=>x.id===id);if(!r)return;
-const u=r.mediaUrl||location.href;
-if(tg?.openTelegramLink)tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(r.creator));
-else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(u).then(()=>toast("Link copied")).catch(()=>toast("Unable to copy link"));
-else toast("Sharing unavailable");
-}
+/* TELEGRAM */
+try{
+  if(window.Telegram?.WebApp){
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+  }
+}catch(e){}
 
-function launchApp(id){
-const r=filtered().find(x=>x.id===id);if(!r?.affiliateUrl)return;
-const u=withRef(r.affiliateUrl);
-if(tg&&u.startsWith("https://t.me/")&&tg.openTelegramLink)tg.openTelegramLink(u);
-else if(tg?.openLink)tg.openLink(u);
-else window.open(u,"_blank","noopener,noreferrer");
-}
-
-function openComments(id){
-commentReelId=id;
-const r=REELS.find(x=>x.id===id);if(!r)return;
-document.getElementById("commentTitle").textContent=r.comments.length+" Comments";
-document.getElementById("commentList").innerHTML=r.comments.map(c=>`<div class="text-xs"><b>${esc(c.a)}</b>: ${esc(c.t)}</div>`).join("")||'<div class="text-white/50 text-center py-6">No comments yet.</div>';
-const m=document.getElementById("commentModal"),p=document.getElementById("commentPanel");
-m.classList.remove("hidden");m.classList.add("flex");
-requestAnimationFrame(()=>p.classList.remove("translate-y-full"));
-}
-
-function closeComments(){
-const m=document.getElementById("commentModal"),p=document.getElementById("commentPanel");
-p.classList.add("translate-y-full");setTimeout(()=>{m.classList.add("hidden");m.classList.remove("flex")},260);
-}
-
-function submitComment(e){
-e.preventDefault();
-const inp=document.getElementById("commentInput"),t=inp.value.trim(),r=REELS.find(x=>x.id===commentReelId);
-if(!t||!r)return;
-r.comments.unshift({a:tg?.initDataUnsafe?.user?.username?"@"+tg.initDataUnsafe.user.username:"@you",t});
-inp.value="";const cm=document.getElementById("cm-"+r.id);if(cm)cm.textContent=r.comments.length;openComments(r.id);
-}
-
-function openSheet(title,html){
-document.getElementById("sheetTitle").textContent=title;
-document.getElementById("sheetBody").innerHTML=html;
-const m=document.getElementById("sheetModal"),p=document.getElementById("sheetPanel");
-m.classList.remove("hidden");m.classList.add("flex");requestAnimationFrame(()=>p.classList.remove("translate-y-full"));
-}
-
-function closeSheet(){
-const m=document.getElementById("sheetModal"),p=document.getElementById("sheetPanel");
-p.classList.add("translate-y-full");setTimeout(()=>{m.classList.add("hidden");m.classList.remove("flex")},260);
-}
-
-function nav(t){
-if(t==="home"){closeSheet();scrollTopFeed();return}
-if(t==="create")return openSheet("Affiliate Apps",APPS.map(a=>`<div class="p-3 rounded-xl bg-white/5 flex justify-between items-center gap-3"><span>${esc(a.name||"Mini App")}</span><button onclick="window.open('${esc(a.url||"")}','_blank')" class="px-2.5 py-1 rounded bg-white/15">Open</button></div>`).join("")||"No apps available.");
-if(t==="saved"){
-const saved=REELS.filter(r=>r.bookmarked);
-return openSheet("Saved ("+saved.length+")",saved.map(r=>`<div class="p-3 rounded-xl bg-white/5 flex justify-between gap-3"><span class="truncate">${esc(r.creator)}: ${esc(r.caption)}</span><button onclick="switchTab('${r.mediaType==="image"?"pics":r.mediaType==="video"?"videos":"foryou"}');closeSheet()" class="px-2 py-1 rounded bg-amber-400 text-black">View</button></div>`).join("")||"Nothing saved yet.");
-}
-if(t==="profile"){
-const u=tg?.initDataUnsafe?.user;
-return openSheet("Profile",`<b>${esc(u?.first_name||"Guest")}</b><p class="mt-2 text-white/60">Welcome to TokStar.</p>`);
-}
-openSheet("Discover",REELS.map(r=>`<div class="p-3 rounded-xl bg-white/5 flex justify-between items-center gap-3"><span class="truncate">${esc(r.creatorName)}</span><button onclick="switchTab('${r.mediaType==="image"?"pics":r.mediaType==="video"?"videos":"foryou"}');closeSheet()" class="px-2.5 py-1 rounded bg-[#fe2c55]">View</button></div>`).join("")||"No creators yet.");
-}
-
-window.addEventListener("DOMContentLoaded",async()=>{
-try{tg?.ready?.();tg?.expand?.();tg?.setHeaderColor?.("#07080c");tg?.setBackgroundColor?.("#07080c")}catch{}
-const dot=document.getElementById("envDot"),lbl=document.getElementById("envLabel");
-if(inTg){dot.className="w-2 h-2 rounded-full bg-sky-400";lbl.textContent=tg.initDataUnsafe?.user?.username?"@"+tg.initDataUnsafe.user.username:"Telegram"}
-else{dot.className="w-2 h-2 rounded-full bg-amber-400";lbl.textContent=START_PARAM?"Ref:"+START_PARAM:"Preview"}
-loadPos();
-await loadFeeds();
-if(!state.activeId)state.activeId=filtered()[0]?.id||"";
-syncTabs();
-renderFeed(true);
+/* START */
+document.addEventListener("DOMContentLoaded",()=>{
+  loadFeeds();
+  syncTabs();
 });
 </script>
 </body>
