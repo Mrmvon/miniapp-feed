@@ -6,44 +6,173 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#08090d">
 <title>TokStar — Pics</title>
+
 <style>
-:root{--bg:#08090d;--panel:#141621;--text:#f5f5fa;--muted:#9295a5;--accent:#a78bfa;--border:#292c39}
+:root{
+ --bg:#08090d;
+ --panel:#141621;
+ --text:#f5f5fa;
+ --muted:#9295a5;
+ --accent:#a78bfa;
+ --border:#292c39;
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:75px}
-header{position:sticky;top:0;z-index:10;background:#08090df5;border-bottom:1px solid var(--border);padding:14px 15px}
-.logo{font-size:22px;font-weight:900}.logo span{color:var(--accent)}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ padding-bottom:75px;
+}
+
+header{
+ position:sticky;
+ top:0;
+ z-index:10;
+ background:#08090df5;
+ border-bottom:1px solid var(--border);
+ padding:14px 15px;
+}
+
+.logo{font-size:22px;font-weight:900}
+.logo span{color:var(--accent)}
+
 h1{font-size:21px;margin:15px}
-.subtitle{font-size:12px;color:var(--muted);margin:-8px 15px 16px}
-.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 10px}
-.photo{background:var(--panel);border:1px solid var(--border);border-radius:11px;overflow:hidden;min-width:0}
-.photo img{display:block;width:100%;height:230px;object-fit:contain;background:#030407}
+
+.subtitle{
+ font-size:12px;
+ color:var(--muted);
+ margin:-8px 15px 16px;
+}
+
+.gallery{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;
+ padding:0 10px;
+}
+
+.photo{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:11px;
+ overflow:hidden;
+ min-width:0;
+}
+
+.photo-media{
+ width:100%;
+ aspect-ratio:9 / 16;
+ background:#030407;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+}
+
+.photo-media img{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ object-position:center;
+}
+
 .photo-info{padding:9px}
-.photo-creator{font-size:12px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.photo-caption{font-size:11px;color:#c3c3cf;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.metadata{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.4}
-.empty{grid-column:1/-1;margin:15px 0;padding:25px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted)}
-.bottom{position:fixed;bottom:0;left:0;right:0;height:65px;background:#11131bf7;border-top:1px solid var(--border);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-.bottom a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:11px;padding:9px 2px}
-.bottom b{display:block;font-size:21px;margin-bottom:3px}
+
+.photo-creator{
+ font-size:12px;
+ font-weight:bold;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+.photo-caption{
+ font-size:11px;
+ color:#c3c3cf;
+ margin-top:5px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+.metadata{
+ font-size:10px;
+ color:var(--muted);
+ margin-top:6px;
+ line-height:1.4;
+}
+
+.empty{
+ grid-column:1/-1;
+ margin:15px 0;
+ padding:25px;
+ border:1px dashed var(--border);
+ border-radius:12px;
+ text-align:center;
+ color:var(--muted);
+}
+
+.bottom{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ height:65px;
+ background:#11131bf7;
+ border-top:1px solid var(--border);
+ display:flex;
+ z-index:20;
+ padding-bottom:env(safe-area-inset-bottom);
+}
+
+.bottom a{
+ flex:1;
+ text-align:center;
+ text-decoration:none;
+ color:var(--muted);
+ font-size:11px;
+ padding:9px 2px;
+}
+
+.bottom b{
+ display:block;
+ font-size:21px;
+ margin-bottom:3px;
+}
+
 .bottom a.active{color:var(--accent)}
-@media(min-width:700px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px;margin:auto}}
+
+@media(min-width:700px){
+ .gallery{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  max-width:900px;
+  margin:auto;
+ }
+}
 </style>
 </head>
+
 <body>
 
-<header><div class="logo">Tok<span>Star</span></div></header>
+<header>
+ <div class="logo">Tok<span>Star</span></div>
+</header>
 
 <h1>▧ Pics</h1>
 <p class="subtitle">Pictures from TokStar creators</p>
 
 <main class="gallery" id="gallery">
-<div class="empty">Loading pictures...</div>
+ <div class="empty">Loading pictures...</div>
 </main>
 
 <nav class="bottom">
-<a href="./index.html"><b>⌂</b>Home</a>
-<a href="./videos.html"><b>▶</b>Videos</a>
-<a class="active" href="./pics.html"><b>▧</b>Pics</a>
+ <a href="./index.html"><b>⌂</b>Home</a>
+ <a href="./videos.html"><b>▶</b>Videos</a>
+ <a class="active" href="./pics.html"><b>▧</b>Pics</a>
 </nav>
 
 <script>
@@ -51,32 +180,82 @@ const API="https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
 
 function esc(value){
  return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[char]));
 }
 
+// Detect image formats
 function getKind(post){
  const format=String(post.media_format||"").toLowerCase();
  const type=String(post.content_type||post.type||"").toLowerCase();
  const url=String(post.media_url||post.url||"");
  const path=url.split("?")[0].toLowerCase();
 
- if(format==="gif"||format==="image/gif"||path.endsWith(".gif"))return "gif";
- if(type.includes("video")||["mp4","webm","mov","m4v"].includes(format)||/\.(mp4|webm|mov|m4v)$/i.test(path))return "video";
- if(type.includes("image")||["jpg","jpeg","png","webp","avif"].includes(format)||/\.(jpg|jpeg|png|webp|avif)$/i.test(path))return "image";
+ if(
+  format==="gif"||
+  format==="image/gif"||
+  path.endsWith(".gif")
+ )return "gif";
+
+ if(
+  type.includes("video")||
+  ["mp4","webm","mov","m4v","mkv","avi","3gp"].includes(format)||
+  /\.(mp4|webm|mov|m4v|mkv|avi|3gp)$/i.test(path)
+ )return "video";
+
+ const imageFormats=[
+  "jpg","jpeg","png","gif","webp",
+  "avif","heic","heif","bmp","tif","tiff"
+ ];
+
+ if(
+  type.includes("image")||
+  imageFormats.includes(format)||
+  /\.(jpg|jpeg|png|gif|webp|avif|heic|heif|bmp|tif|tiff)$/i.test(path)
+ )return "image";
+
  return "other";
 }
 
+// Calculate aspect ratio using original dimensions
+function getAspectRatio(post){
+ const width=Number(post.media_width);
+ const height=Number(post.media_height);
+
+ if(
+  Number.isFinite(width)&&
+  Number.isFinite(height)&&
+  width>0&&height>0
+ ){
+  return width+" / "+height;
+ }
+
+ // Fallback when dimensions are unavailable
+ return "9 / 16";
+}
+
+// Display media metadata
 function getMetadata(post){
  const parts=[];
 
  if(post.media_width&&post.media_height){
-  parts.push(post.media_width+" × "+post.media_height+" px");
+  parts.push(
+   post.media_width+" × "+post.media_height+" px"
+  );
  }
 
  if(post.media_size){
   const size=Number(post.media_size);
-  parts.push(size>=1048576?(size/1048576).toFixed(1)+" MB":Math.round(size/1024)+" KB");
+
+  parts.push(
+   size>=1048576
+    ?(size/1048576).toFixed(1)+" MB"
+    :Math.round(size/1024)+" KB"
+  );
  }
 
  return parts.join(" · ");
@@ -86,34 +265,81 @@ async function load(){
  const gallery=document.getElementById("gallery");
 
  try{
-  const response=await fetch(API+"?refresh="+Date.now(),{cache:"no-store"});
-  if(!response.ok)throw Error("API error "+response.status);
+  const response=await fetch(
+   API+"?refresh="+Date.now(),
+   {cache:"no-store"}
+  );
+
+  if(!response.ok){
+   throw Error("API error "+response.status);
+  }
 
   const data=await response.json();
-  const posts=Array.isArray(data)?data:(data.posts||[]);
+
+  const posts=Array.isArray(data)
+   ?data
+   :(data.posts||[]);
 
   const pictures=posts.map(post=>({
    ...post,
    url:post.media_url||post.url||"",
    kind:getKind(post)
-  })).filter(post=>post.url&&post.kind==="image");
+  })).filter(post=>
+   post.url&&post.kind==="image"
+  );
 
   if(!pictures.length){
-   gallery.innerHTML='<div class="empty">No pictures have been published yet.</div>';
+   gallery.innerHTML=
+    '<div class="empty">No pictures have been published yet.</div>';
    return;
   }
 
   gallery.innerHTML=pictures.map(post=>{
-   const creator=post.creator_display_name||post.creator_username||"Creator";
+   const creator=
+    post.creator_display_name||
+    post.creator_username||
+    "Creator";
+
    const metadata=getMetadata(post);
+   const aspectRatio=getAspectRatio(post);
 
    return `
     <article class="photo">
-     <img src="${esc(post.url)}" loading="lazy" alt="${esc(post.text_content||"TokStar picture")}">
+
+     <div class="photo-media"
+          style="aspect-ratio:${esc(aspectRatio)}">
+
+      <img
+       src="${esc(post.url)}"
+       loading="lazy"
+       decoding="async"
+       alt="${esc(post.text_content||"TokStar picture")}"
+      >
+
+     </div>
+
      <div class="photo-info">
-      <div class="photo-creator">${esc(creator)}</div>
-      ${post.text_content?'<div class="photo-caption">'+esc(post.text_content)+'</div>':""}
-      ${metadata?'<div class="metadata">'+esc(metadata)+'</div>':""}
+
+      <div class="photo-creator">
+       ${esc(creator)}
+      </div>
+
+      ${
+       post.text_content
+        ?'<div class="photo-caption">'+
+          esc(post.text_content)+
+          '</div>'
+        :""
+      }
+
+      ${
+       metadata
+        ?'<div class="metadata">'+
+          esc(metadata)+
+          '</div>'
+        :""
+      }
+
      </div>
     </article>
    `;
@@ -121,11 +347,14 @@ async function load(){
 
  }catch(error){
   console.error(error);
-  gallery.innerHTML='<div class="empty">Could not load pictures. Check your connection and refresh.</div>';
+
+  gallery.innerHTML=
+   '<div class="empty">Could not load pictures. Check your connection and refresh.</div>';
  }
 }
 
 load();
 </script>
+
 </body>
 </html>
