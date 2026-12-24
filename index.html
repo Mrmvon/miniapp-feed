@@ -1,1127 +1,542 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <meta name="theme-color" content="#07080c" />
-  <title>TokStar</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07080c">
+<title>TokStar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
 
-  <style>
-    :root{--nav:64px;--bg:#07080c;--accent:#fe2c55;--cyan:#25f4ee}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,sans-serif}
-    .feed{position:relative;width:100%;height:calc(100% - var(--nav));overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none}
-    .feed::-webkit-scrollbar{display:none}
-    .reel{position:relative;width:100%;height:100%;min-height:100%;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:var(--bg)}
-    .backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) saturate(1.25) brightness(.45);transform:scale(1.12);pointer-events:none;display:none;z-index:1}
-    .media,.canvas{position:absolute;inset:0;width:100%;height:100%;object-position:center;display:block}
-    .media.cover{object-fit:cover;z-index:2}
-    .media.contain{object-fit:contain;z-index:2}
-    .scrim-t{position:absolute;top:0;inset-inline:0;height:130px;background:linear-gradient(to bottom,rgba(0,0,0,.72),transparent);pointer-events:none;z-index:10}
-    .scrim-b{position:absolute;bottom:0;inset-inline:0;height:320px;background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.45) 55%,transparent);pointer-events:none;z-index:10}
-    .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.22);z-index:25;pointer-events:none}
-    .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--accent))}
-    .icon-btn{width:44px;height:44px;border-radius:9999px;background:rgba(0,0,0,.45);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
-    .heart{position:absolute;pointer-events:none;z-index:30;animation:hb .85s cubic-bezier(.22,1,.36,1) forwards;filter:drop-shadow(0 10px 25px rgba(254,44,85,.55))}
-    @keyframes hb{0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-14deg)}22%{opacity:1;transform:translate(-50%,-55%) scale(1.22) rotate(6deg)}100%{opacity:0;transform:translate(-50%,-88%) scale(1.45) rotate(8deg)}}
-    .disc{animation:sp 5s linear infinite}
-    .paused{animation-play-state:paused}
-    @keyframes sp{to{transform:rotate(360deg)}}
-    .sheet{transition:transform .28s cubic-bezier(.22,1,.36,1)}
-  </style>
+<style>
+:root{--nav:64px;--bg:#07080c;--accent:#fe2c55;--cyan:#25f4ee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:system-ui,sans-serif}
+button{cursor:pointer}
+.feed{position:relative;width:100%;height:calc(100% - var(--nav));overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.reel{position:relative;width:100%;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:var(--bg)}
+.media,.canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.media{object-fit:contain;object-position:center;z-index:2;background:#07080c}
+.backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.35);transform:scale(1.12);z-index:1;pointer-events:none}
+.scrim-t{position:absolute;top:0;left:0;right:0;height:130px;background:linear-gradient(to bottom,rgba(0,0,0,.72),transparent);pointer-events:none;z-index:10}
+.scrim-b{position:absolute;bottom:0;left:0;right:0;height:320px;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,.35),transparent);pointer-events:none;z-index:10}
+.bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffffff30;z-index:25}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--accent))}
+.icon-btn{width:44px;height:44px;border-radius:50%;background:#0008;backdrop-filter:blur(12px);border:1px solid #ffffff25;display:flex;align-items:center;justify-content:center}
+.heart{position:absolute;pointer-events:none;z-index:30;font-size:65px;animation:hb .85s forwards}
+@keyframes hb{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-90%) scale(1.4)}}
+.disc{animation:sp 5s linear infinite}
+.paused{animation-play-state:paused}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sheet{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.tab-active{color:#fff!important;text-decoration:underline;text-decoration-color:#fe2c55;text-underline-offset:6px}
+.media-error{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;color:#ffffff90;font-size:13px}
+</style>
 </head>
 
 <body>
-  <svg class="hidden" aria-hidden="true">
-    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M4.3 6.3a4.5 4.5 0 000 6.4L12 20.4l7.7-7.7a4.5 4.5 0 00-6.4-6.4L12 7.6l-1.3-1.3a4.5 4.5 0 00-6.4 0z"/>
-    </symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.4-4 8-9 8a9.9 9.9 0 01-4.3-.9L3 20l1.4-3.7A8 8 0 013 12c0-4.4 4-8 9-8s9 3.6 9 8z"/>
-    </symbol>
-    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
-    </symbol>
-    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M8.7 13.3a3 3 0 110-2.6m0 2.6l6.6 3.3m0-9.2l-6.6 3.3m6.6-3.3a3 3 0 105.4-2.7 3 3 0 00-5.4 2.7zm0 9.3a3 3 0 105.4 2.7 3 3 0 00-5.4-2.7z"/>
-    </symbol>
-    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
-    </symbol>
-  </svg>
+<svg class="hidden" aria-hidden="true">
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.3 6.3a4.5 4.5 0 000 6.4L12 20.4l7.7-7.7a4.5 4.5 0 00-6.4-6.4L12 7.6l-1.3-1.3a4.5 4.5 0 00-6.4 0z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.4-4 8-9 8a9.9 9.9 0 01-4.3-.9L3 20l1.4-3.7A8 8 0 013 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.7 13.3a3 3 0 110-2.6m0 2.6l6.6 3.3m0-9.2l-6.6 3.3m6.6-3.3a3 3 0 105.4-2.7 3 3 0 00-5.4 2.7zm0 9.3a3 3 0 105.4 2.7 3 3 0 00-5.4-2.7z"/></symbol>
+</svg>
 
-  <div id="app" class="relative w-full h-full flex flex-col overflow-hidden">
+<div id="app" class="relative w-full h-full flex flex-col overflow-hidden">
 
-    <header class="fixed top-0 inset-x-0 z-30 pt-3 px-2 flex items-center justify-between gap-1 pointer-events-none">
-      <div id="envBadge" class="pointer-events-auto inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-medium max-w-[78px] shrink-0">
-        <span id="envDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="envLabel" class="truncate">Preview</span>
-      </div>
+<header class="fixed top-0 inset-x-0 z-30 pt-3 px-2 flex items-center justify-between gap-1 pointer-events-none">
+<div class="pointer-events-auto inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/55 border border-white/15 text-[10px] max-w-[78px] shrink-0">
+<span id="envDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span id="envLabel" class="truncate">Preview</span>
+</div>
 
-      <nav class="pointer-events-auto flex flex-1 min-w-0 items-center justify-center gap-0.5 px-1 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 overflow-x-auto whitespace-nowrap">
-        <button id="tab-foryou" onclick="switchTab('foryou')" class="shrink-0 px-2 py-1 text-[11px] font-bold rounded-full">For You</button>
-        <button id="tab-videos" onclick="switchTab('videos')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-white/65 rounded-full">Videos</button>
-        <button id="tab-pics" onclick="switchTab('pics')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-white/65 rounded-full">Pics</button>
-        <button id="tab-affiliate" onclick="switchTab('affiliate')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-amber-300/85 rounded-full">Stars ★</button>
-      </nav>
+<nav class="pointer-events-auto flex flex-1 min-w-0 items-center justify-center gap-0.5 px-1 py-1 rounded-full bg-black/50 border border-white/10 overflow-x-auto whitespace-nowrap">
+<button id="tab-foryou" onclick="switchTab('foryou')" class="shrink-0 px-2 py-1 text-[11px] font-bold">For You</button>
+<button id="tab-videos" onclick="switchTab('videos')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-white/65">Videos</button>
+<button id="tab-pics" onclick="switchTab('pics')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-white/65">Pics</button>
+<button id="tab-affiliate" onclick="switchTab('affiliate')" class="shrink-0 px-2 py-1 text-[11px] font-semibold text-amber-300">Stars ★</button>
+</nav>
 
-      <button id="btnSound" onclick="toggleMute()" aria-label="Toggle mute" class="pointer-events-auto w-8 h-8 shrink-0 rounded-full bg-black/55 border border-white/15 flex items-center justify-center">🔇</button>
-    </header>
+<button id="btnSound" onclick="toggleMute()" class="pointer-events-auto w-8 h-8 shrink-0 rounded-full bg-black/55 border border-white/15">🔇</button>
+</header>
 
-    <button id="btnTop" onclick="scrollTopFeed()" class="fixed left-3.5 bottom-20 z-30 hidden items-center gap-1 px-3 py-2 rounded-full bg-black/70 border border-white/20 text-xs font-bold">
-      <svg class="w-4 h-4 text-[#25f4ee]"><use href="#i-up"/></svg>
-      <span>Top</span>
-    </button>
+<button id="btnTop" onclick="scrollTopFeed()" class="fixed left-3 bottom-20 z-30 hidden items-center gap-1 px-3 py-2 rounded-full bg-black/70 border border-white/20 text-xs">↑ Top</button>
+<div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900 border border-white/15 text-xs opacity-0 pointer-events-none transition"></div>
+<main id="feed" class="feed"></main>
 
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900/95 border border-white/15 text-xs font-medium opacity-0 pointer-events-none transition"></div>
+<footer style="height:var(--nav)" class="fixed bottom-0 inset-x-0 z-30 bg-[#07080c]/95 border-t border-white/10 flex items-center justify-around text-[11px]">
+<button onclick="nav('home')" class="flex flex-col items-center gap-1 px-3 py-1"><span>🏠</span><span>Home</span></button>
+<button onclick="nav('discover')" class="flex flex-col items-center gap-1 px-3 py-1"><span>🔎</span><span>Discover</span></button>
+<button onclick="nav('create')" class="px-4 h-9 rounded-xl bg-gradient-to-r from-[#25f4ee] via-white to-[#fe2c55] p-[2px]"><span class="w-full h-full bg-[#07080c] rounded-[10px] flex items-center justify-center text-base font-bold">+</span></button>
+<button onclick="nav('saved')" class="flex flex-col items-center gap-1 px-3 py-1"><span>🔖</span><span>Saved</span></button>
+<button onclick="nav('profile')" class="flex flex-col items-center gap-1 px-3 py-1"><span>👤</span><span>Profile</span></button>
+</footer>
 
-    <main id="feed" class="feed"></main>
+<div id="commentModal" class="fixed inset-0 z-50 hidden flex-col justify-end">
+<div onclick="closeComments()" class="absolute inset-0 bg-black/70"></div>
+<div id="commentPanel" class="sheet relative z-10 w-full max-h-[76vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
+<div class="p-3 border-b border-white/10 flex items-center justify-between">
+<span></span><h2 id="commentTitle" class="text-sm font-bold">Comments</h2>
+<button onclick="closeComments()">✕</button>
+</div>
+<div id="commentList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+<form onsubmit="submitComment(event)" class="p-3 pb-5 border-t border-white/10 flex gap-2">
+<input id="commentInput" maxlength="240" placeholder="Add a comment..." class="flex-1 px-3.5 py-2 rounded-full bg-white/10 text-sm outline-none">
+<button class="px-4 py-2 rounded-full bg-[#fe2c55] text-sm font-semibold">Post</button>
+</form>
+</div>
+</div>
 
-    <footer style="height:var(--nav)" class="fixed bottom-0 inset-x-0 z-30 bg-[#07080c]/95 border-t border-white/10 flex items-center justify-around text-[11px]">
-      <button onclick="nav('home')" class="flex flex-col items-center gap-1 px-3 py-1"><span>🏠</span><span>Home</span></button>
-      <button onclick="nav('discover')" class="flex flex-col items-center gap-1 px-3 py-1 text-white/65"><span>🔎</span><span>Discover</span></button>
-      <button onclick="nav('create')" class="px-4 h-9 rounded-xl bg-gradient-to-r from-[#25f4ee] via-white to-[#fe2c55] p-[2px]"><span class="w-full h-full bg-[#07080c] rounded-[10px] flex items-center justify-center text-base font-bold">+</span></button>
-      <button onclick="nav('saved')" class="flex flex-col items-center gap-1 px-3 py-1 text-white/65"><span>🔖</span><span>Saved</span></button>
-      <button onclick="nav('profile')" class="flex flex-col items-center gap-1 px-3 py-1 text-white/65"><span>👤</span><span>Profile</span></button>
-    </footer>
-
-    <div id="commentModal" class="fixed inset-0 z-50 hidden flex-col justify-end">
-      <div onclick="closeComments()" class="absolute inset-0 bg-black/70"></div>
-      <div id="commentPanel" class="sheet relative z-10 w-full max-h-[76vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
-        <div class="p-3 border-b border-white/10 flex items-center justify-between">
-          <span class="w-7"></span>
-          <h2 id="commentTitle" class="text-sm font-bold">0 Comments</h2>
-          <button onclick="closeComments()" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
-        </div>
-        <div id="commentList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-        <form onsubmit="submitComment(event)" class="p-3 pb-5 border-t border-white/10 flex gap-2">
-          <input id="commentInput" maxlength="240" placeholder="Add a comment..." class="flex-1 px-3.5 py-2 rounded-full bg-white/10 text-sm outline-none" />
-          <button class="px-4 py-2 rounded-full bg-[#fe2c55] text-sm font-semibold">Post</button>
-        </form>
-      </div>
-    </div>
-
-    <div id="sheetModal" class="fixed inset-0 z-50 hidden flex-col justify-end">
-      <div onclick="closeSheet()" class="absolute inset-0 bg-black/70"></div>
-      <div id="sheetPanel" class="sheet relative z-10 w-full max-h-[80vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
-        <div class="p-3 border-b border-white/10 flex items-center justify-between">
-          <span class="w-7"></span>
-          <h2 id="sheetTitle" class="text-sm font-bold">Hub</h2>
-          <button onclick="closeSheet()" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
-        </div>
-        <div id="sheetBody" class="flex-1 overflow-y-auto p-4 pb-8 space-y-3 text-xs"></div>
-      </div>
-    </div>
-
-  </div>
+<div id="sheetModal" class="fixed inset-0 z-50 hidden flex-col justify-end">
+<div onclick="closeSheet()" class="absolute inset-0 bg-black/70"></div>
+<div id="sheetPanel" class="sheet relative z-10 w-full max-h-[80vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
+<div class="p-3 border-b border-white/10 flex items-center justify-between">
+<span></span><h2 id="sheetTitle" class="text-sm font-bold">Hub</h2>
+<button onclick="closeSheet()">✕</button>
+</div>
+<div id="sheetBody" class="flex-1 overflow-y-auto p-4 pb-8 space-y-3 text-xs"></div>
+</div>
+</div>
+</div>
 
 <script>
-  const API_URL = "https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
-  const APPS_URL = "./apps.json";
-  const VIDEOS_URL = "./videos.json";
-  const KEY = "tokstar_last_reel_v1";
-
-  const TABS = ["foryou","videos","pics","affiliate"];
-  const tg = window.Telegram?.WebApp || null;
-  const inTg = Boolean(tg?.initData?.length);
-
-  const START_PARAM = (
-    tg?.initDataUnsafe?.start_param ||
-    new URLSearchParams(location.search).get("startapp") ||
-    new URLSearchParams(location.search).get("ref") || ""
-  ).trim();
-
-  const WORKER_BASE = "https://tokstar-bot.emailmfoniso.workers.dev";
-
-  const REELS = [];
-  let APPS = [];
-  let observer = null;
-  let wrapping = false;
-  let restoring = false;
-  let commentReelId = null;
-  let toastTimer = null;
-
-  const times = new Map();
-  const tabLast = new Map();
-  const canvases = new Map();
-
-  const state = {
-    tab:"foryou",
-    activeId:"",
-    paused:new Set(),
-    muted:true
-  };
-
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[m]));
-
-  const fmt = n =>
-    n>=1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,"")+"M" :
-    n>=1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,"")+"K" :
-    String(n);
-
-  const withRef = u => {
-    if(!u || !START_PARAM) return u;
-    try{
-      const p = new URL(u);
-      p.searchParams.set("startapp",START_PARAM);
-      return p.toString();
-    }catch{
-      return u+(u.includes("?")?"&":"?")+"startapp="+encodeURIComponent(START_PARAM);
-    }
-  };
-
-  function resolveUrl(u){
-    if(!u) return "";
-    u = String(u).trim();
-
-    if(/^https?:\/\//i.test(u)) return u;
-
-    if(u.startsWith("/media/")) return WORKER_BASE + u;
-
-    if(u.startsWith("media/")) return WORKER_BASE + "/" + u;
-
-    return "./" + u.replace(/^\/+/,"");
-  }
-
-  function detectType(url,type){
-    const t = String(type || "").toLowerCase().trim();
-    const u = String(url || "").toLowerCase().split("?")[0];
-
-    if(t.includes("gif") || t.includes("animation")) return "gif";
-    if(t.includes("video")) return "video";
-    if(t.includes("image") || t.includes("photo") || t.includes("picture") || t==="pic") return "image";
-
-    if(u.endsWith(".gif")) return "gif";
-    if(/\.(png|jpe?g|webp|avif|bmp)$/.test(u)) return "image";
-    if(/\.(mp4|webm|mov|m4v|m3u8)$/.test(u)) return "video";
-
-    return url ? "video" : "canvas";
-  }
-
-  function toast(msg){
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.remove("opacity-0");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(()=>el.classList.add("opacity-0"),2200);
-  }
-
-  function loadPos(){
-    try{
-      const d = JSON.parse(localStorage.getItem(KEY)||"null");
-      if(!d) return;
-
-      Object.entries(d.times||{}).forEach(([k,v])=>times.set(k,+v||0));
-      Object.entries(d.tabs||{}).forEach(([k,v])=>{
-        if(TABS.includes(k)) tabLast.set(k,v);
-      });
-
-      if(TABS.includes(d.tab)) state.tab = d.tab;
-      if(d.reelId) state.activeId = d.reelId;
-    }catch{}
-  }
-
-  function savePos(id,t=null){
-    try{
-      if(id && Number.isFinite(t) && t>=0) times.set(id,t);
-      if(id) tabLast.set(state.tab,id);
-
-      localStorage.setItem(KEY,JSON.stringify({
-        tab:state.tab,
-        reelId:id||state.activeId,
-        tabs:Object.fromEntries(tabLast),
-        times:Object.fromEntries(times)
-      }));
-    }catch{}
-  }
-
-  function flushPos(){
-    const v = document.getElementById(`media-${state.activeId}`);
-    savePos(state.activeId,v?.tagName==="VIDEO"?v.currentTime:null);
-  }
-
-  document.addEventListener("visibilitychange",()=>{
-    if(document.hidden) flushPos();
-  });
-  window.addEventListener("pagehide",flushPos);
-  window.addEventListener("beforeunload",flushPos);
-
-  function normalizePost(v,i){
-    const url = resolveUrl(
-      v.media_url ||
-      v.url ||
-      v.mediaUrl ||
-      v.video_url ||
-      v.image_url ||
-      ""
-    );
-
-    const mediaType = detectType(
-      url,
-      v.content_type || v.mediaType || v.type
-    );
-
-    const username = v.creator_username || v.creator || "Sylar";
-    const creator = username.startsWith("@") ? username : "@"+username;
-
-    return {
-      id:"post-"+(v.id ?? i+1),
-      tab:mediaType==="image"?"pics":"foryou",
-      mediaType,
-      mediaUrl:url,
-      poster:resolveUrl(v.poster || v.thumb || ""),
-      fit:["auto","cover","contain"].includes(String(v.fit||"").toLowerCase()) ? String(v.fit).toLowerCase() : "auto",
-      accent:i%2?"#a855f7":"#fe2c55",
-      secondary:i%2?"#38bdf8":"#25f4ee",
-      creator,
-      creatorName:v.creator_display_name || v.creatorName || username,
-      following:false,
-      caption:v.text_content || v.caption || "",
-      hashtags:["#TokStar"],
-      audioTitle:mediaType==="gif"?"GIF":mediaType==="image"?"Photo":"Original Audio",
-      likes:0,
-      liked:false,
-      bookmarked:false,
-      ctaLabel:"",
-      commissionBadge:"",
-      affiliateUrl:"",
-      comments:[]
-    };
-  }
-
-  function normalizeLocalVideo(v,i){
-    const url = resolveUrl(v.url || v.mediaUrl || v.video_url || v.image_url || "");
-    const mediaType = detectType(url,v.mediaType || v.content_type || v.type);
-
-    return {
-      id:"local-"+(v.id ?? i+1),
-      tab:mediaType==="image"?"pics":"foryou",
-      mediaType,
-      mediaUrl:url,
-      poster:resolveUrl(v.poster || v.thumb || ""),
-      fit:["auto","cover","contain"].includes(String(v.fit||"").toLowerCase()) ? String(v.fit).toLowerCase() : "auto",
-      accent:i%2?"#a855f7":"#fe2c55",
-      secondary:i%2?"#38bdf8":"#25f4ee",
-      creator:v.creator || "@Sylar",
-      creatorName:v.creatorName || v.title || "TokStar Creator",
-      following:false,
-      caption:v.caption || v.text_content || v.title || "",
-      hashtags:["#TokStar"],
-      audioTitle:mediaType==="gif"?"GIF":mediaType==="image"?"Photo":"Original Audio",
-      likes:0,
-      liked:false,
-      bookmarked:false,
-      ctaLabel:"",
-      commissionBadge:"",
-      affiliateUrl:"",
-      comments:[]
-    };
-  }
-
-  async function loadFeeds(){
-    APPS = [];
-
-    try{
-      const appResponse = await fetch(`${APPS_URL}?t=${Date.now()}`,{cache:"no-store"});
-      if(appResponse.ok){
-        const d = await appResponse.json();
-        APPS = Array.isArray(d) ? d : (d.apps || []);
-      }
-    }catch(error){
-      console.log("Apps could not load:",error);
-    }
-
-    let postsLoaded = false;
-
-    // First load published posts from the TokStar Worker API.
-    try{
-      const response = await fetch(`${API_URL}?refresh=${Date.now()}`,{
-        cache:"no-store"
-      });
-
-      if(response.ok){
-        const data = await response.json();
-        const posts = Array.isArray(data) ? data : (data.posts || []);
-
-        if(posts.length){
-          posts.sort((a,b)=>
-            (+b.id||0)-(+a.id||0)
-          );
-
-          const normalized = posts
-            .map(normalizePost)
-            .filter(p=>p.mediaUrl && ["video","gif","image"].includes(p.mediaType));
-
-          if(normalized.length){
-            REELS.splice(0,REELS.length,...normalized);
-            postsLoaded = true;
-          }
-        }
-      }
-    }catch(error){
-      console.error("TokStar API error:",error);
-    }
-
-    // Use videos.json only when the API has no usable media posts.
-    if(!postsLoaded){
-      try{
-        const response = await fetch(`${VIDEOS_URL}?t=${Date.now()}`,{
-          cache:"no-store"
-        });
-
-        if(response.ok){
-          const data = await response.json();
-          const raw = Array.isArray(data) ? data : (data.videos || []);
-
-          raw.sort((a,b)=>
-            (+b.created_at||0)-(+a.created_at||0) ||
-            (+b.id||0)-(+a.id||0)
-          );
-
-          const normalized = raw
-            .map(normalizeLocalVideo)
-            .filter(p=>p.mediaUrl && ["video","gif","image"].includes(p.mediaType));
-
-          REELS.splice(0,REELS.length,...normalized);
-        }
-      }catch(error){
-        console.error("Local feed error:",error);
-      }
-    }
-
-    if(!state.activeId || !REELS.some(r=>r.id===state.activeId)){
-      const list = filtered();
-      state.activeId = list[0]?.id || REELS[0]?.id || "";
-    }
-
-    if(!REELS.length){
-      state.activeId = "";
-    }
-  }
-
-  function filtered(){
-    if(state.tab==="videos"){
-      return REELS.filter(r=>r.mediaType==="video");
-    }
-
-    if(state.tab==="pics"){
-      return REELS.filter(r=>r.mediaType==="image");
-    }
-
-    if(state.tab==="affiliate"){
-      return APPS.map((a,i)=>({
-        id:"app-"+i,
-        tab:"affiliate",
-        mediaType:"canvas",
-        mediaUrl:"",
-        poster:"",
-        fit:"auto",
-        accent:"#fe2c55",
-        secondary:"#25f4ee",
-        creator:"★ TokStar Stars",
-        creatorName:a.name || "Mini App",
-        following:false,
-        caption:a.description || a.name || "Discover this app.",
-        hashtags:["#Stars"],
-        audioTitle:"TokStar Stars",
-        likes:+a.clicks||0,
-        liked:false,
-        bookmarked:false,
-        ctaLabel:`${a.icon||"★"} ${a.name||"Open App"}`,
-        commissionBadge:a.stars_rate||"Stars",
-        affiliateUrl:withRef(a.url||""),
-        comments:[]
-      }));
-    }
-
-    // For You contains videos AND GIFs, but not still images.
-    return REELS.filter(r=>r.mediaType==="video" || r.mediaType==="gif");
-  }
-
-  function syncTabs(){
-    TABS.forEach(t=>{
-      const b = document.getElementById(`tab-${t}`);
-      if(!b) return;
-
-      b.style.color = t===state.tab
-        ? (t==="affiliate"?"#fcd34d":"#fff")
-        : "";
-
-      b.style.textDecoration = t===state.tab ? "underline" : "none";
-      b.style.textUnderlineOffset = "6px";
-    });
-  }
-
-  function switchTab(t){
-    if(!TABS.includes(t)) return;
-
-    flushPos();
-    state.tab = t;
-
-    syncTabs();
-
-    const list = filtered();
-    const saved = tabLast.get(t);
-    const ok = saved && list.some(r=>r.id===saved);
-
-    state.activeId = ok ? saved : (list[0]?.id || "");
-
-    renderFeed(Boolean(ok));
-
-    if(!ok){
-      document.getElementById("feed").scrollTop = 0;
-    }
-
-    savePos(state.activeId);
-  }
-
-  function scrollTopFeed(){
-    document.getElementById("feed").scrollTo({
-      top:0,
-      behavior:"smooth"
-    });
-    toast("Back to top");
-  }
-
-  function toggleMute(){
-    state.muted = !state.muted;
-
-    document.getElementById("btnSound").textContent =
-      state.muted ? "🔇" : "🔊";
-
-    document.querySelectorAll("video.media").forEach(v=>{
-      v.muted = true;
-    });
-
-    toast("Videos stay muted");
-  }
-
-  function mediaHtml(r){
-    const c = `<canvas id="canvas-${r.id}" class="canvas"></canvas>`;
-
-    if(!r.mediaUrl) return c;
-
-    if(r.mediaType==="video"){
-      return `
-        ${r.poster?`<img id="backdrop-${r.id}" class="backdrop" src="${esc(r.poster)}" alt="">`:""}
-        <video
-          id="media-${r.id}"
-          class="media cover"
-          src="${esc(r.mediaUrl)}"
-          ${r.poster?`poster="${esc(r.poster)}"`:""}
-          playsinline
-          webkit-playsinline
-          loop
-          muted
-          preload="metadata"
-          onerror="mediaErr('${r.id}')">
-        </video>
-        ${c}
-        <div class="bar"><i id="prog-${r.id}"></i></div>
-      `;
-    }
-
-    if(r.mediaType==="gif" || r.mediaType==="image"){
-      return `
-        <img id="backdrop-${r.id}" class="backdrop" src="${esc(r.mediaUrl)}" alt="">
-        <img
-          id="media-${r.id}"
-          class="media cover"
-          src="${esc(r.mediaUrl)}"
-          alt="${esc(r.creatorName)}"
-          loading="lazy"
-          onerror="mediaErr('${r.id}')">
-        ${c}
-      `;
-    }
-
-    return c;
-  }
-
-  function fitMedia(id){
-    const el = document.getElementById(`media-${id}`);
-    const box = document.getElementById(id);
-    const bg = document.getElementById(`backdrop-${id}`);
-
-    if(!el || !box || !box.clientWidth || !box.clientHeight) return;
-
-    const ratio = box.clientWidth / box.clientHeight;
-
-    const apply = (w,h)=>{
-      if(!w || !h) return;
-
-      const mediaRatio = w/h;
-      const contain = Math.max(
-        mediaRatio/ratio,
-        ratio/mediaRatio
-      ) > 1.35;
-
-      el.classList.toggle("contain",contain);
-      el.classList.toggle("cover",!contain);
-
-      if(bg) bg.style.display = contain ? "block" : "none";
-    };
-
-    if(el.tagName==="VIDEO"){
-      if(el.videoWidth && el.videoHeight){
-        apply(el.videoWidth,el.videoHeight);
-      }
-
-      el.onloadedmetadata = ()=>{
-        apply(el.videoWidth,el.videoHeight);
-      };
-    }else{
-      if(el.naturalWidth && el.naturalHeight){
-        apply(el.naturalWidth,el.naturalHeight);
-      }
-
-      el.onload = ()=>{
-        apply(el.naturalWidth,el.naturalHeight);
-      };
-    }
-  }
-
-  window.addEventListener("resize",()=>{
-    document.querySelectorAll(".reel").forEach(x=>fitMedia(x.id));
-  });
-
-  window.addEventListener("orientationchange",()=>{
-    setTimeout(()=>{
-      document.querySelectorAll(".reel").forEach(x=>fitMedia(x.id));
-    },150);
-  });
-
-  function mediaErr(id){
-    const el = document.getElementById(`media-${id}`);
-    const bg = document.getElementById(`backdrop-${id}`);
-
-    if(el) el.style.display = "none";
-    if(bg) bg.style.display = "none";
-
-    toast("Media failed to load");
-  }
-
-  function renderFeed(restore=false){
-    if(observer){
-      observer.disconnect();
-      observer = null;
-    }
-
-    canvases.forEach(c=>{
-      c.active = false;
-      cancelAnimationFrame(c.raf);
-      c.ro?.disconnect();
-    });
-
-    canvases.clear();
-
-    const feed = document.getElementById("feed");
-    const list = filtered();
-
-    if(!list.length){
-      let label = "videos or GIFs";
-
-      if(state.tab==="pics") label = "pictures";
-      if(state.tab==="videos") label = "videos";
-      if(state.tab==="affiliate") label = "Stars apps";
-
-      feed.innerHTML = `
-        <div class="reel flex flex-col items-center justify-center gap-3 p-6 text-center">
-          <div class="text-4xl">${state.tab==="pics"?"🖼️":state.tab==="videos"?"🎬":state.tab==="affiliate"?"⭐":"🎥"}</div>
-          <div class="text-sm font-bold">No ${label} yet</div>
-          <p class="text-xs text-white/50">New content will appear here when available.</p>
-          <button onclick="switchTab('foryou')" class="px-4 py-2 rounded-full bg-[#fe2c55] text-xs font-bold">For You</button>
-        </div>
-      `;
-      return;
-    }
-
-    const items = list;
-
-    feed.innerHTML = items.map(r=>{
-      const p = state.paused.has(r.id);
-
-      return `
-        <article id="${r.id}" data-id="${r.id}" class="reel">
-          ${mediaHtml(r)}
-
-          <div class="scrim-t"></div>
-          <div class="scrim-b"></div>
-
-          <div data-tap="${r.id}" class="absolute inset-0 z-10"></div>
-
-          <div id="pause-${r.id}" class="${p?"":"hidden"} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-4 py-2 rounded-full bg-black/65 text-xs font-semibold pointer-events-none">Paused</div>
-
-          <aside class="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-3.5">
-
-            <button onclick="toggleFollow('${r.id}')" class="icon-btn font-extrabold text-sm bg-gradient-to-tr from-[#fe2c55] to-[#25f4ee] text-black">
-              ${esc(r.creator.slice(1,3).toUpperCase() || "TS")}
-            </button>
-
-            <button onclick="toggleLike('${r.id}')" class="flex flex-col items-center gap-1">
-              <span class="icon-btn ${r.liked?"text-[#fe2c55]":""}">
-                <svg class="w-6 h-6" fill="${r.liked?"currentColor":"none"}"><use href="#i-heart"/></svg>
-              </span>
-              <span id="lk-${r.id}" class="text-[11px] font-semibold">${fmt(r.likes)}</span>
-            </button>
-
-            <button onclick="openComments('${r.id}')" class="flex flex-col items-center gap-1">
-              <span class="icon-btn"><svg class="w-6 h-6"><use href="#i-chat"/></svg></span>
-              <span id="cm-${r.id}" class="text-[11px] font-semibold">${fmt(r.comments.length)}</span>
-            </button>
-
-            <button onclick="toggleSave('${r.id}')" class="flex flex-col items-center gap-1">
-              <span class="icon-btn ${r.bookmarked?"text-amber-300":""}">
-                <svg class="w-6 h-6" fill="${r.bookmarked?"currentColor":"none"}"><use href="#i-save"/></svg>
-              </span>
-              <span id="sv-${r.id}" class="text-[11px] font-semibold">${r.bookmarked?"Saved":"Save"}</span>
-            </button>
-
-            <button onclick="shareReel('${r.id}')" class="flex flex-col items-center gap-1">
-              <span class="icon-btn"><svg class="w-6 h-6"><use href="#i-share"/></svg></span>
-              <span class="text-[11px] font-semibold">Share</span>
-            </button>
-
-            <div id="disc-${r.id}" class="w-10 h-10 rounded-full bg-neutral-800 border-2 border-white/25 flex items-center justify-center disc ${p?"paused":""}">
-              <span class="w-3.5 h-3.5 rounded-full bg-[#fe2c55]"></span>
-            </div>
-          </aside>
-
-          <div class="absolute left-3.5 right-20 bottom-4 z-20 flex flex-col gap-1.5">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-bold">${esc(r.creator)}</span>
-              ${r.commissionBadge?`<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-[10px] font-bold text-amber-200">${esc(r.commissionBadge)}</span>`:""}
-            </div>
-
-            <p class="text-[13px] text-white/95 line-clamp-3">${esc(r.caption)}</p>
-            <div class="text-[11px] text-white/75 truncate">♪ ${esc(r.audioTitle)}</div>
-
-            ${r.affiliateUrl?`
-              <button onclick="launchApp('${r.id}')" class="mt-1 max-w-xs py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-[#fe2c55] to-[#ff5858] text-xs font-bold flex items-center justify-between">
-                <span>★ ${esc(r.ctaLabel)}</span><span>→</span>
-              </button>
-            `:""}
-          </div>
-        </article>
-      `;
-    }).join("");
-
-    items.forEach(r=>{
-      const surf = document.querySelector(`[data-tap="${r.id}"]`);
-      let lastTap = 0;
-      let tapTimer = null;
-
-      surf?.addEventListener("click",e=>{
-        const now = Date.now();
-        const rect = surf.getBoundingClientRect();
-        const x = e.clientX-rect.left;
-        const y = e.clientY-rect.top;
-
-        if(now-lastTap<280){
-          clearTimeout(tapTimer);
-          lastTap = 0;
-          burst(r.id,x,y);
-
-          if(!r.liked){
-            r.liked = true;
-            r.likes++;
-            const lk = document.getElementById(`lk-${r.id}`);
-            if(lk) lk.textContent = fmt(r.likes);
-          }
-        }else{
-          lastTap = now;
-          tapTimer = setTimeout(()=>{
-            togglePause(r.id);
-            lastTap = 0;
-          },280);
-        }
-      });
-
-      const v = document.getElementById(`media-${r.id}`);
-      const pg = document.getElementById(`prog-${r.id}`);
-
-      if(v?.tagName==="VIDEO"){
-        const seek = ()=>{
-          const s = times.get(r.id);
-          if(s>0 && Number.isFinite(v.duration) && s<v.duration-.5){
-            v.currentTime = s;
-          }
-        };
-
-        v.addEventListener("loadedmetadata",seek,{once:true});
-
-        v.addEventListener("timeupdate",()=>{
-          if(pg && v.duration){
-            pg.style.width = `${Math.min(100,v.currentTime/v.duration*100)}%`;
-          }
-
-          const s = Math.floor(v.currentTime||0);
-          if(r.id===state.activeId && s%2===0){
-            savePos(r.id,v.currentTime);
-          }
-        });
-      }
-
-      fitMedia(r.id);
-    });
-
-    observer = new IntersectionObserver(entries=>{
-      entries.forEach(en=>{
-        const id = en.target.id;
-        const r = REELS.find(x=>x.id===id);
-        const v = document.getElementById(`media-${id}`);
-
-        if(en.isIntersecting && en.intersectionRatio>=.6){
-          state.activeId = id;
-
-          if(v?.tagName==="VIDEO"){
-            v.muted = true;
-
-            const s = times.get(id);
-            if(s>0 && Math.abs(v.currentTime-s)>1.5 && Number.isFinite(v.duration) && s<v.duration-.5){
-              v.currentTime = s;
-            }
-
-            if(!state.paused.has(id)){
-              v.play().catch(()=>{});
-            }
-          }
-
-          savePos(id,v?.tagName==="VIDEO"?v.currentTime:null);
-        }else if(!en.isIntersecting){
-          if(v?.tagName==="VIDEO"){
-            savePos(id,v.currentTime);
-            v.pause();
-          }
-        }
-      });
-    },{
-      root:feed,
-      threshold:[.6]
-    });
-
-    items.forEach(r=>{
-      const el = document.getElementById(r.id);
-      if(el) observer.observe(el);
-    });
-
-    feed.onscroll = ()=>{
-      const btn = document.getElementById("btnTop");
-      btn.classList.toggle("hidden",feed.scrollTop<=feed.clientHeight*.6);
-      btn.classList.toggle("inline-flex",feed.scrollTop>feed.clientHeight*.6);
-    };
-
-    if(restore && state.activeId){
-      const tgt = document.getElementById(state.activeId);
-
-      if(tgt){
-        restoring = true;
-        feed.style.scrollBehavior = "auto";
-        feed.scrollTop = tgt.offsetTop;
-
-        requestAnimationFrame(()=>{
-          feed.style.scrollBehavior = "";
-
-          const v = document.getElementById(`media-${state.activeId}`);
-          const s = times.get(state.activeId);
-
-          if(v?.tagName==="VIDEO"){
-            if(s>0){
-              const seek = ()=>{
-                if(Number.isFinite(v.duration) && s<v.duration-.5){
-                  v.currentTime = s;
-                }
-              };
-              seek();
-              v.addEventListener("loadedmetadata",seek,{once:true});
-            }
-
-            if(!state.paused.has(state.activeId)){
-              v.play().catch(()=>{});
-            }
-          }
-
-          setTimeout(()=>restoring=false,350);
-        });
-      }
-    }
-  }
-
-  function burst(id,x,y){
-    const el = document.getElementById(id);
-    if(!el) return;
-
-    const d = document.createElement("div");
-    d.className = "heart text-7xl text-[#fe2c55]";
-    d.style.left = x+"px";
-    d.style.top = y+"px";
-    d.textContent = "♥";
-
-    el.appendChild(d);
-    setTimeout(()=>d.remove(),900);
-  }
-
-  function togglePause(id){
-    const v = document.getElementById(`media-${id}`);
-    const p = document.getElementById(`pause-${id}`);
-    const d = document.getElementById(`disc-${id}`);
-
-    if(state.paused.has(id)){
-      state.paused.delete(id);
-      p?.classList.add("hidden");
-      d?.classList.remove("paused");
-      v?.play?.().catch(()=>{});
-    }else{
-      state.paused.add(id);
-      p?.classList.remove("hidden");
-      d?.classList.add("paused");
-
-      if(v?.tagName==="VIDEO"){
-        v.pause();
-        savePos(id,v.currentTime);
-      }
-    }
-  }
-
-  function toggleLike(id){
-    const r = REELS.find(x=>x.id===id);
-    if(!r) return;
-
-    r.liked = !r.liked;
-    r.likes += r.liked ? 1 : -1;
-
-    const el = document.getElementById(`lk-${id}`);
-    if(el) el.textContent = fmt(r.likes);
-  }
-
-  function toggleFollow(id){
-    const r = REELS.find(x=>x.id===id);
-    if(!r) return;
-
-    r.following = !r.following;
-    toast(r.following?`Following ${r.creator}`:`Unfollowed ${r.creator}`);
-  }
-
-  function toggleSave(id){
-    const r = REELS.find(x=>x.id===id);
-    if(!r) return;
-
-    r.bookmarked = !r.bookmarked;
-
-    const el = document.getElementById(`sv-${id}`);
-    if(el) el.textContent = r.bookmarked?"Saved":"Save";
-
-    toast(r.bookmarked?"Saved":"Removed");
-  }
-
-  function shareReel(id){
-    const r = REELS.find(x=>x.id===id);
-    if(!r) return;
-
-    const u = r.mediaUrl || r.affiliateUrl || location.href;
-
-    if(tg?.openTelegramLink){
-      tg.openTelegramLink(
-        `https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(r.creator)}`
-      );
-    }else if(navigator.clipboard?.writeText){
-      navigator.clipboard.writeText(u).then(()=>toast("Link copied")).catch(()=>toast("Unable to copy link"));
-    }else{
-      toast("Sharing unavailable");
-    }
-  }
-
-  function launchApp(id){
-    const r = filtered().find(x=>x.id===id) || REELS.find(x=>x.id===id);
-    if(!r?.affiliateUrl) return;
-
-    const u = withRef(r.affiliateUrl);
-
-    if(tg && u.startsWith("https://t.me/") && tg.openTelegramLink){
-      tg.openTelegramLink(u);
-    }else if(tg?.openLink){
-      tg.openLink(u);
-    }else{
-      window.open(u,"_blank","noopener,noreferrer");
-    }
-  }
-
-  function openComments(id){
-    commentReelId = id;
-    const r = REELS.find(x=>x.id===id);
-    if(!r) return;
-
-    document.getElementById("commentTitle").textContent = `${r.comments.length} Comments`;
-
-    document.getElementById("commentList").innerHTML =
-      r.comments.map(c=>`<div class="text-xs"><b>${esc(c.a)}</b>: ${esc(c.t)}</div>`).join("") ||
-      '<div class="text-white/50 text-center py-6">No comments yet.</div>';
-
-    const m = document.getElementById("commentModal");
-    const p = document.getElementById("commentPanel");
-
-    m.classList.remove("hidden");
-    m.classList.add("flex");
-
-    requestAnimationFrame(()=>p.classList.remove("translate-y-full"));
-  }
-
-  function closeComments(){
-    const m = document.getElementById("commentModal");
-    const p = document.getElementById("commentPanel");
-
-    p.classList.add("translate-y-full");
-
-    setTimeout(()=>{
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    },260);
-  }
-
-  function submitComment(e){
-    e.preventDefault();
-
-    const inp = document.getElementById("commentInput");
-    const t = inp.value.trim();
-    const r = REELS.find(x=>x.id===commentReelId);
-
-    if(!t || !r) return;
-
-    r.comments.unshift({
-      a:tg?.initDataUnsafe?.user?.username
-        ? `@${tg.initDataUnsafe.user.username}`
-        : "@you",
-      t
-    });
-
-    inp.value = "";
-
-    const cm = document.getElementById(`cm-${r.id}`);
-    if(cm) cm.textContent = fmt(r.comments.length);
-
-    openComments(r.id);
-  }
-
-  function openSheet(title,html){
-    document.getElementById("sheetTitle").textContent = title;
-    document.getElementById("sheetBody").innerHTML = html;
-
-    const m = document.getElementById("sheetModal");
-    const p = document.getElementById("sheetPanel");
-
-    m.classList.remove("hidden");
-    m.classList.add("flex");
-
-    requestAnimationFrame(()=>p.classList.remove("translate-y-full"));
-  }
-
-  function closeSheet(){
-    const m = document.getElementById("sheetModal");
-    const p = document.getElementById("sheetPanel");
-
-    p.classList.add("translate-y-full");
-
-    setTimeout(()=>{
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    },260);
-  }
-
-  function nav(t){
-    if(t==="home"){
-      closeSheet();
-      scrollTopFeed();
-      return;
-    }
-
-    if(t==="create"){
-      return openSheet(
-        "Affiliate Apps",
-        APPS.map(a=>`
-          <div class="p-3 rounded-xl bg-white/5 flex justify-between items-center gap-3">
-            <span>${esc(a.name||"Mini App")}</span>
-            <button onclick="window.open('${esc(a.url||"")}','_blank')" class="px-2.5 py-1 rounded bg-white/15">Open</button>
-          </div>
-        `).join("") || "No apps available."
-      );
-    }
-
-    if(t==="saved"){
-      const saved = REELS.filter(r=>r.bookmarked);
-
-      return openSheet(
-        `Saved (${saved.length})`,
-        saved.map(r=>`
-          <div class="p-3 rounded-xl bg-white/5 flex justify-between items-center gap-3">
-            <span class="truncate">${esc(r.creator)}: ${esc(r.caption)}</span>
-            <button onclick="switchTab('${r.mediaType==="image"?"pics":r.mediaType==="video"?"videos":"foryou"}');closeSheet();" class="px-2.5 py-1 rounded bg-amber-400 text-black font-bold">View</button>
-          </div>
-        `).join("") || "Nothing saved yet."
-      );
-    }
-
-    if(t==="profile"){
-      const u = tg?.initDataUnsafe?.user;
-
-      return openSheet(
-        "Profile",
-        `<div><b>${esc(u?.first_name||"Guest")}</b><p class="mt-2 text-white/60">Welcome to TokStar.</p></div>`
-      );
-    }
-
-    openSheet(
-      "Discover",
-      REELS.map(r=>`
-        <div class="p-3 rounded-xl bg-white/5 flex justify-between items-center gap-3">
-          <span class="truncate">${esc(r.creatorName)}</span>
-          <button onclick="switchTab('${r.mediaType==="image"?"pics":r.mediaType==="video"?"videos":"foryou"}');closeSheet();" class="px-2.5 py-1 rounded bg-[#fe2c55] font-bold">View</button>
-        </div>
-      `).join("") || "No creators yet."
-    );
-  }
-
-  addEventListener("DOMContentLoaded",async()=>{
-    try{
-      tg?.ready?.();
-      tg?.expand?.();
-      tg?.setHeaderColor?.("#07080c");
-      tg?.setBackgroundColor?.("#07080c");
-    }catch{}
-
-    const dot = document.getElementById("envDot");
-    const lbl = document.getElementById("envLabel");
-
-    if(inTg){
-      dot.className = "w-2 h-2 rounded-full bg-sky-400";
-      lbl.textContent = tg.initDataUnsafe?.user?.username
-        ? `@${tg.initDataUnsafe.user.username}`
-        : "Telegram";
-    }else{
-      dot.className = "w-2 h-2 rounded-full bg-amber-400";
-      lbl.textContent = START_PARAM ? `Ref:${START_PARAM}` : "Preview";
-    }
-
-    loadPos();
-
-    await loadFeeds();
-
-    if(!state.activeId){
-      const first = filtered()[0] || REELS[0];
-      state.activeId = first?.id || "";
-    }
-
-    syncTabs();
-    renderFeed(true);
-  });
+const API_URL="https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
+const WORKER_BASE="https://tokstar-bot.emailmfoniso.workers.dev";
+const APPS_URL="./apps.json";
+const VIDEOS_URL="./videos.json";
+const KEY="tokstar_last_reel_v1";
+
+const TABS=["foryou","videos","pics","affiliate"];
+const tg=window.Telegram?.WebApp||null;
+const inTg=Boolean(tg?.initData?.length);
+const START_PARAM=(tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("startapp")||new URLSearchParams(location.search).get("ref")||"").trim();
+
+const REELS=[];
+let APPS=[];
+let observer=null;
+let commentReelId=null;
+let toastTimer=null;
+const times=new Map();
+const tabLast=new Map();
+
+const state={tab:"foryou",activeId:"",paused:new Set(),muted:true};
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":String(n);
+
+function resolveUrl(u){
+if(!u)return "";
+u=String(u).trim();
+if(/^https?:\/\//i.test(u))return u;
+if(u.startsWith("/media/"))return WORKER_BASE+u;
+if(u.startsWith("media/"))return WORKER_BASE+"/"+u;
+return "./"+u.replace(/^\/+/,"");
+}
+
+function detectType(url,type){
+const t=String(type||"").toLowerCase().trim();
+const u=String(url||"").toLowerCase().split("?")[0];
+if(t.includes("gif")||t.includes("animation")||u.endsWith(".gif"))return "gif";
+if(t.includes("video")||/\.(mp4|webm|mov|m4v|m3u8)$/.test(u))return "video";
+if(t.includes("image")||t.includes("photo")||t.includes("picture")||t==="pic"||/\.(png|jpe?g|webp|avif|bmp)$/.test(u))return "image";
+return url?"video":"canvas";
+}
+
+function toast(msg){
+const el=document.getElementById("toast");
+el.textContent=msg;
+el.classList.remove("opacity-0");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>el.classList.add("opacity-0"),2200);
+}
+
+function withRef(u){
+if(!u||!START_PARAM)return u;
+try{const p=new URL(u);p.searchParams.set("startapp",START_PARAM);return p.toString()}
+catch{return u+(u.includes("?")?"&":"?")+"startapp="+encodeURIComponent(START_PARAM)}
+}
+
+function loadPos(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"null");
+if(!d)return;
+Object.entries(d.times||{}).forEach(([k,v])=>times.set(k,+v||0));
+Object.entries(d.tabs||{}).forEach(([k,v])=>{if(TABS.includes(k))tabLast.set(k,v)});
+if(TABS.includes(d.tab))state.tab=d.tab;
+if(d.reelId)state.activeId=d.reelId;
+}catch{}
+}
+
+function savePos(id,t=null){
+try{
+if(id&&Number.isFinite(t)&&t>=0)times.set(id,t);
+if(id)tabLast.set(state.tab,id);
+localStorage.setItem(KEY,JSON.stringify({tab:state.tab,reelId:id||state.activeId,tabs:Object.fromEntries(tabLast),times:Object.fromEntries(times)}));
+}catch{}
+}
+
+function flushPos(){
+const v=document.getElementById("media-"+state.activeId);
+savePos(state.activeId,v?.tagName==="VIDEO"?v.currentTime:null);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushPos()});
+window.addEventListener("pagehide",flushPos);
+
+function normalizePost(v,i){
+const url=resolveUrl(v.media_url||v.url||v.mediaUrl||v.video_url||v.image_url||"");
+const mediaType=detectType(url,v.content_type||v.mediaType||v.type);
+const username=v.creator_username||v.creator||"Sylar";
+return{
+id:"post-"+(v.id??i+1),
+mediaType,mediaUrl:url,
+poster:resolveUrl(v.poster||v.thumb||""),
+creator:username.startsWith("@")?username:"@"+username,
+creatorName:v.creator_display_name||v.creatorName||username,
+caption:v.text_content||v.caption||"",
+audioTitle:mediaType==="gif"?"GIF":mediaType==="image"?"Photo":"Original Audio",
+likes:0,liked:false,following:false,bookmarked:false,comments:[],
+ctaLabel:"",commissionBadge:"",affiliateUrl:""
+};
+}
+
+function normalizeLocalVideo(v,i){
+const url=resolveUrl(v.url||v.mediaUrl||v.video_url||v.image_url||"");
+const mediaType=detectType(url,v.mediaType||v.content_type||v.type);
+return{
+id:"local-"+(v.id??i+1),mediaType,mediaUrl:url,
+poster:resolveUrl(v.poster||v.thumb||""),
+creator:v.creator||"@Sylar",
+creatorName:v.creatorName||v.title||"TokStar Creator",
+caption:v.caption||v.text_content||v.title||"",
+audioTitle:mediaType==="gif"?"GIF":mediaType==="image"?"Photo":"Original Audio",
+likes:0,liked:false,following:false,bookmarked:false,comments:[],
+ctaLabel:"",commissionBadge:"",affiliateUrl:""
+};
+}
+
+async function loadFeeds(){
+APPS=[];
+try{
+const a=await fetch(APPS_URL+"?t="+Date.now(),{cache:"no-store"});
+if(a.ok){const d=await a.json();APPS=Array.isArray(d)?d:(d.apps||[])}
+}catch(e){console.log("Apps load:",e)}
+
+let loaded=false;
+try{
+const response=await fetch(API_URL+"?refresh="+Date.now(),{cache:"no-store"});
+if(!response.ok)throw new Error("API HTTP "+response.status);
+const data=await response.json();
+const posts=Array.isArray(data)?data:(data.posts||[]);
+const normalized=posts.map(normalizePost).filter(p=>p.mediaUrl&&["video","gif","image"].includes(p.mediaType));
+normalized.sort((a,b)=>parseInt(b.id.replace("post-",""))-parseInt(a.id.replace("post-","")));
+if(normalized.length){REELS.splice(0,REELS.length,...normalized);loaded=true}
+}catch(e){console.error("TokStar API:",e);toast("Could not connect to TokStar API")}
+
+if(!loaded){
+try{
+const response=await fetch(VIDEOS_URL+"?t="+Date.now(),{cache:"no-store"});
+if(response.ok){
+const d=await response.json();
+const raw=Array.isArray(d)?d:(d.videos||[]);
+const normalized=raw.map(normalizeLocalVideo).filter(p=>p.mediaUrl&&["video","gif","image"].includes(p.mediaType));
+REELS.splice(0,REELS.length,...normalized);
+}
+}catch(e){console.error("Local feed:",e)}
+}
+
+if(!state.activeId||!REELS.some(r=>r.id===state.activeId))state.activeId=filtered()[0]?.id||REELS[0]?.id||"";
+}
+
+function filtered(){
+if(state.tab==="videos")return REELS.filter(r=>r.mediaType==="video");
+if(state.tab==="pics")return REELS.filter(r=>r.mediaType==="image");
+if(state.tab==="affiliate")return APPS.map((a,i)=>({
+id:"app-"+i,mediaType:"canvas",mediaUrl:"",
+creator:"★ TokStar Stars",creatorName:a.name||"Mini App",
+caption:a.description||a.name||"Discover this app.",
+likes:+a.clicks||0,liked:false,bookmarked:false,comments:[],
+ctaLabel:(a.icon||"★")+" "+(a.name||"Open App"),
+commissionBadge:a.stars_rate||"Stars",affiliateUrl:withRef(a.url||"")
+}));
+return REELS.filter(r=>r.mediaType==="video"||r.mediaType==="gif");
+}
+
+function syncTabs(){
+TABS.forEach(t=>{
+const b=document.getElementById("tab-"+t);
+if(b)b.classList.toggle("tab-active",t===state.tab);
+});
+}
+
+function switchTab(t){
+if(!TABS.includes(t))return;
+flushPos();
+state.tab=t;
+const list=filtered();
+const saved=tabLast.get(t);
+const restore=saved&&list.some(r=>r.id===saved);
+state.activeId=restore?saved:(list[0]?.id||"");
+syncTabs();
+renderFeed(Boolean(restore));
+if(!restore)document.getElementById("feed").scrollTop=0;
+savePos(state.activeId);
+}
+
+function scrollTopFeed(){document.getElementById("feed").scrollTo({top:0,behavior:"smooth"});toast("Back to top")}
+
+function toggleMute(){
+state.muted=!state.muted;
+document.getElementById("btnSound").textContent=state.muted?"🔇":"🔊";
+document.querySelectorAll("video.media").forEach(v=>v.muted=state.muted);
+toast(state.muted?"Videos muted":"Sound enabled");
+}
+
+function mediaHtml(r){
+if(!r.mediaUrl)return `<div class="absolute inset-0 flex items-center justify-center text-6xl">⭐</div>`;
+if(r.mediaType==="video"){
+return `${r.poster?`<img class="backdrop" src="${esc(r.poster)}" alt="">`:""}
+<video id="media-${r.id}" class="media" src="${esc(r.mediaUrl)}" ${r.poster?`poster="${esc(r.poster)}"`:""} playsinline webkit-playsinline loop muted preload="metadata" onerror="mediaErr('${r.id}')"></video>
+<div class="bar"><i id="prog-${r.id}"></i></div>`;
+}
+return `${r.mediaType==="gif"||r.mediaType==="image"?`<img class="backdrop" src="${esc(r.mediaUrl)}" alt="">`:""}
+<img id="media-${r.id}" class="media" src="${esc(r.mediaUrl)}" alt="${esc(r.creatorName)}" loading="eager" onerror="mediaErr('${r.id}')">`;
+}
+
+function fitMedia(id){
+const el=document.getElementById("media-"+id);
+if(!el)return;
+el.style.objectFit="contain";
+el.style.objectPosition="center";
+}
+
+window.addEventListener("resize",()=>document.querySelectorAll(".reel").forEach(x=>fitMedia(x.id)));
+
+function mediaErr(id){
+const el=document.getElementById("media-"+id);
+if(el)el.style.display="none";
+const box=document.getElementById(id);
+if(box&&!box.querySelector(".media-error")){
+const msg=document.createElement("div");
+msg.className="media-error";
+msg.textContent="This media could not be loaded. Please try again later.";
+box.appendChild(msg);
+}
+}
+
+function renderFeed(restore=false){
+if(observer){observer.disconnect();observer=null}
+const feed=document.getElementById("feed");
+const list=filtered();
+
+if(!list.length){
+let label=state.tab==="pics"?"pictures":state.tab==="videos"?"videos":state.tab==="affiliate"?"Stars apps":"videos or GIFs";
+feed.innerHTML=`<div class="reel flex flex-col items-center justify-center gap-3 p-6 text-center"><div class="text-4xl">${state.tab==="pics"?"🖼️":state.tab==="videos"?"🎬":state.tab==="affiliate"?"⭐":"🎥"}</div><div class="text-sm font-bold">No ${label} yet</div><p class="text-xs text-white/50">New content will appear here when available.</p><button onclick="switchTab('foryou')" class="px-4 py-2 rounded-full bg-[#fe2c55] text-xs font-bold">For You</button></div>`;
+return;
+}
+
+feed.innerHTML=list.map(r=>{
+const p=state.paused.has(r.id);
+return `<article id="${r.id}" class="reel">
+${mediaHtml(r)}
+<div class="scrim-t"></div><div class="scrim-b"></div>
+<div data-tap="${r.id}" class="absolute inset-0 z-10"></div>
+<div id="pause-${r.id}" class="${p?"":"hidden"} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-4 py-2 rounded-full bg-black/65 text-xs pointer-events-none">Paused</div>
+<aside class="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-3.5">
+<button onclick="toggleFollow('${r.id}')" class="icon-btn font-extrabold text-sm bg-gradient-to-tr from-[#fe2c55] to-[#25f4ee] text-black">${esc(r.creator.slice(1,3).toUpperCase()||"TS")}</button>
+<button onclick="toggleLike('${r.id}')" class="flex flex-col items-center gap-1"><span class="icon-btn ${r.liked?"text-[#fe2c55]":""}"><svg class="w-6 h-6" fill="${r.liked?"currentColor":"none"}"><use href="#i-heart"/></svg></span><span id="lk-${r.id}" class="text-[11px]">${fmt(r.likes)}</span></button>
+<button onclick="openComments('${r.id}')" class="flex flex-col items-center gap-1"><span class="icon-btn"><svg class="w-6 h-6"><use href="#i-chat"/></svg></span><span id="cm-${r.id}" class="text-[11px]">${r.comments.length}</span></button>
+<button onclick="toggleSave('${r.id}')" class="flex flex-col items-center gap-1"><span class="icon-btn"><svg class="w-6 h-6"><use href="#i-save"/></svg></span><span id="sv-${r.id}" class="text-[11px]">${r.bookmarked?"Saved":"Save"}</span></button>
+<button onclick="shareReel('${r.id}')" class="flex flex-col items-center gap-1"><span class="icon-btn"><svg class="w-6 h-6"><use href="#i-share"/></svg></span><span class="text-[11px]">Share</span></button>
+<div id="disc-${r.id}" class="w-10 h-10 rounded-full bg-neutral-800 border-2 border-white/25 flex items-center justify-center disc ${p?"paused":""}"><span class="w-3.5 h-3.5 rounded-full bg-[#fe2c55]"></span></div>
+</aside>
+<div class="absolute left-3.5 right-20 bottom-4 z-20 flex flex-col gap-1.5">
+<div class="flex items-center gap-2"><span class="text-sm font-bold">${esc(r.creator)}</span>${r.commissionBadge?`<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-[10px] text-amber-200">${esc(r.commissionBadge)}</span>`:""}</div>
+<p class="text-[13px] text-white/95 line-clamp-3">${esc(r.caption)}</p>
+<div class="text-[11px] text-white/75 truncate">♪ ${esc(r.audioTitle||"TokStar")}</div>
+${r.affiliateUrl?`<button onclick="launchApp('${r.id}')" class="mt-1 max-w-xs py-2.5 px-3.5 rounded-xl bg-[#fe2c55] text-xs font-bold">${esc(r.ctaLabel)} →</button>`:""}
+</div>
+</article>`;
+}).join("");
+
+list.forEach(r=>{
+const surf=document.querySelector(`[data-tap="${r.id}"]`);
+let lastTap=0,tapTimer=null;
+surf?.addEventListener("click",e=>{
+const now=Date.now();
+const rect=surf.getBoundingClientRect();
+const x=e.clientX-rect.left,y=e.clientY-rect.top;
+if(now-lastTap<280){
+clearTimeout(tapTimer);lastTap=0;burst(r.id,x,y);
+if(!r.liked){r.liked=true;r.likes++;const lk=document.getElementById("lk-"+r.id);if(lk)lk.textContent=fmt(r.likes)}
+}else{
+lastTap=now;
+tapTimer=setTimeout(()=>{togglePause(r.id);lastTap=0},280);
+}
+});
+
+const v=document.getElementById("media-"+r.id);
+const pg=document.getElementById("prog-"+r.id);
+if(v?.tagName==="VIDEO"){
+v.muted=state.muted;
+v.addEventListener("loadedmetadata",()=>{
+const s=times.get(r.id);
+if(s>0&&s<v.duration-.5)v.currentTime=s;
+fitMedia(r.id);
+});
+v.addEventListener("timeupdate",()=>{
+if(pg&&v.duration)pg.style.width=Math.min(100,v.currentTime/v.duration*100)+"%";
+if(r.id===state.activeId)savePos(r.id,v.currentTime);
+});
+}
+fitMedia(r.id);
+});
+
+observer=new IntersectionObserver(entries=>{
+entries.forEach(en=>{
+const id=en.target.id;
+const v=document.getElementById("media-"+id);
+if(en.isIntersecting&&en.intersectionRatio>=.6){
+state.activeId=id;
+if(v?.tagName==="VIDEO"){
+v.muted=state.muted;
+if(!state.paused.has(id))v.play().catch(()=>{});
+}
+savePos(id,v?.tagName==="VIDEO"?v.currentTime:null);
+}else if(!en.isIntersecting&&v?.tagName==="VIDEO"){
+savePos(id,v.currentTime);v.pause();
+}
+});
+},{root:feed,threshold:[.6]});
+
+list.forEach(r=>{const el=document.getElementById(r.id);if(el)observer.observe(el)});
+
+feed.onscroll=()=>{
+const btn=document.getElementById("btnTop");
+btn.classList.toggle("hidden",feed.scrollTop<=feed.clientHeight*.6);
+btn.classList.toggle("inline-flex",feed.scrollTop>feed.clientHeight*.6);
+};
+
+if(restore&&state.activeId){
+const tgt=document.getElementById(state.activeId);
+if(tgt){
+feed.style.scrollBehavior="auto";
+feed.scrollTop=tgt.offsetTop;
+feed.style.scrollBehavior="";
+}
+}
+}
+
+function burst(id,x,y){
+const el=document.getElementById(id);if(!el)return;
+const d=document.createElement("div");d.className="heart";d.style.left=x+"px";d.style.top=y+"px";d.textContent="♥";el.appendChild(d);setTimeout(()=>d.remove(),900);
+}
+
+function togglePause(id){
+const v=document.getElementById("media-"+id);
+const p=document.getElementById("pause-"+id);
+const d=document.getElementById("disc-"+id);
+if(state.paused.has(id)){
+state.paused.delete(id);p?.classList.add("hidden");d?.classList.remove("paused");v?.play?.().catch(()=>{});
+}else{
+state.paused.add(id);p?.classList.remove("hidden");d?.classList.add("paused");if(v?.tagName==="VIDEO"){v.pause();savePos(id,v.currentTime)}
+}
+}
+
+function toggleLike(id){
+const r=REELS.find(x=>x.id===id);if(!r)return;
+r.liked=!r.liked;r.likes+=r.liked?1:-1;
+const el=document.getElementById("lk-"+id);if(el)el.textContent=fmt(r.likes);
+}
+
+function toggleFollow(id){
+const r=REELS.find(x=>x.id===id);if(!r)return;
+r.following=!r.following;toast(r.following?"Following "+r.creator:"Unfollowed "+r.creator);
+}
+
+function toggleSave(id){
+const r=REELS.find(x=>x.id===id);if(!r)return;
+r.bookmarked=!r.bookmarked;
+const el=document.getElementById("sv-"+id);if(el)el.textContent=r.bookmarked?"Saved":"Save";
+toast(r.bookmarked?"Saved":"Removed");
+}
+
+function shareReel(id){
+const r=REELS.find(x=>x.id===id);if(!r)return;
+const u=r.mediaUrl||location.href;
+if(tg?.openTelegramLink)tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(r.creator));
+else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(u).then(()=>toast("Link copied")).catch(()=>toast("Unable to copy link"));
+else toast("Sharing unavailable");
+}
+
+function launchApp(id){
+const r=filtered().find(x=>x.id===id);if(!r?.affiliateUrl)return;
+const u=withRef(r.affiliateUrl);
+if(tg&&u.startsWith("https://t.me/")&&tg.openTelegramLink)tg.openTelegramLink(u);
+else if(tg?.openLink)tg.openLink(u);
+else window.open(u,"_blank","noopener,noreferrer");
+}
+
+function openComments(id){
+commentReelId=id;
+const r=REELS.find(x=>x.id===id);if(!r)return;
+document.getElementById("commentTitle").textContent=r.comments.length+" Comments";
+document.getElementById("commentList").innerHTML=r.comments.map(c=>`<div class="text-xs"><b>${esc(c.a)}</b>: ${esc(c.t)}</div>`).join("")||'<div class="text-white/50 text-center py-6">No comments yet.</div>';
+const m=document.getElementById("commentModal"),p=document.getElementById("commentPanel");
+m.classList.remove("hidden");m.classList.add("flex");
+requestAnimationFrame(()=>p.classList.remove("translate-y-full"));
+}
+
+function closeComments(){
+const m=document.getElementById("commentModal"),p=document.getElementById("commentPanel");
+p.classList.add("translate-y-full");setTimeout(()=>{m.classList.add("hidden");m.classList.remove("flex")},260);
+}
+
+function submitComment(e){
+e.preventDefault();
+const inp=document.getElementById("commentInput"),t=inp.value.trim(),r=REELS.find(x=>x.id===commentReelId);
+if(!t||!r)return;
+r.comments.unshift({a:tg?.initDataUnsafe?.user?.username?"@"+tg.initDataUnsafe.user.username:"@you",t});
+inp.value="";const cm=document.getElementById("cm-"+r.id);if(cm)cm.textContent=r.comments.length;openComments(r.id);
+}
+
+function openSheet(title,html){
+document.getElementById("sheetTitle").textContent=title;
+document.getElementById("sheetBody").innerHTML=html;
+const m=document.getElementById("sheetModal"),p=document.getElementById("sheetPanel");
+m.classList.remove("hidden");m.classList.add("flex");requestAnimationFrame(()=>p.classList.remove("translate-y-full"));
+}
+
+function closeSheet(){
+const m=document.getElementById("sheetModal"),p=document.getElementById("sheetPanel");
+p.classList.add("translate-y-full");setTimeout(()=>{m.classList.add("hidden");m.classList.remove("flex")},260);
+}
+
+function nav(t){
+if(t==="home"){closeSheet();scrollTopFeed();return}
+if(t==="create")return openSheet("Affiliate Apps",APPS.map(a=>`<div class="p-3 rounded-xl bg-white/5 flex justify-between items-center gap-3"><span>${esc(a.name||"Mini App")}</span><button onclick="window.open('${esc(a.url||"")}','_blank')" class="px-2.5 py-1 rounded bg-white/15">Open</button></div>`).join("")||"No apps available.");
+if(t==="saved"){
+const saved=REELS.filter(r=>r.bookmarked);
+return openSheet("Saved ("+saved.length+")",saved.map(r=>`<div class="p-3 rounded-xl bg-white/5 flex justify-between gap-3"><span class="truncate">${esc(r.creator)}: ${esc(r.caption)}</span><button onclick="switchTab('${r.mediaType==="image"?"pics":r.mediaType==="video"?"videos":"foryou"}');closeSheet()" class="px-2 py-1 rounded bg-amber-400 text-black">View</button></div>`).join("")||"Nothing saved yet.");
+}
+if(t==="profile"){
+const u=tg?.initDataUnsafe?.user;
+return openSheet("Profile",`<b>${esc(u?.first_name||"Guest")}</b><p class="mt-2 text-white/60">Welcome to TokStar.</p>`);
+}
+openSheet("Discover",REELS.map(r=>`<div class="p-3 rounded-xl bg-white/5 flex justify-between items-center gap-3"><span class="truncate">${esc(r.creatorName)}</span><button onclick="switchTab('${r.mediaType==="image"?"pics":r.mediaType==="video"?"videos":"foryou"}');closeSheet()" class="px-2.5 py-1 rounded bg-[#fe2c55]">View</button></div>`).join("")||"No creators yet.");
+}
+
+window.addEventListener("DOMContentLoaded",async()=>{
+try{tg?.ready?.();tg?.expand?.();tg?.setHeaderColor?.("#07080c");tg?.setBackgroundColor?.("#07080c")}catch{}
+const dot=document.getElementById("envDot"),lbl=document.getElementById("envLabel");
+if(inTg){dot.className="w-2 h-2 rounded-full bg-sky-400";lbl.textContent=tg.initDataUnsafe?.user?.username?"@"+tg.initDataUnsafe.user.username:"Telegram"}
+else{dot.className="w-2 h-2 rounded-full bg-amber-400";lbl.textContent=START_PARAM?"Ref:"+START_PARAM:"Preview"}
+loadPos();
+await loadFeeds();
+if(!state.activeId)state.activeId=filtered()[0]?.id||"";
+syncTabs();
+renderFeed(true);
+});
 </script>
 </body>
 </html>
