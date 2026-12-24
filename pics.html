@@ -15,21 +15,30 @@ header{position:sticky;top:0;z-index:10;background:#08090df5;border-bottom:1px s
 h1{font-size:21px;margin:15px}
 .subtitle{font-size:12px;color:var(--muted);margin:-8px 15px 16px}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 10px}
-.photo{background:var(--panel);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.photo{background:var(--panel);border:1px solid var(--border);border-radius:11px;overflow:hidden;min-width:0}
 .photo img{display:block;width:100%;height:230px;object-fit:contain;background:#030407}
-.photo p{margin:0;padding:9px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-info{padding:9px}
+.photo-creator{font-size:12px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-caption{font-size:11px;color:#c3c3cf;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.metadata{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.4}
 .empty{grid-column:1/-1;margin:15px 0;padding:25px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted)}
 .bottom{position:fixed;bottom:0;left:0;right:0;height:65px;background:#11131bf7;border-top:1px solid var(--border);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 .bottom a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:11px;padding:9px 2px}
 .bottom b{display:block;font-size:21px;margin-bottom:3px}
 .bottom a.active{color:var(--accent)}
+@media(min-width:700px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px;margin:auto}}
 </style>
 </head>
 <body>
+
 <header><div class="logo">Tok<span>Star</span></div></header>
+
 <h1>▧ Pics</h1>
 <p class="subtitle">Pictures from TokStar creators</p>
-<main class="gallery" id="gallery"><div class="empty">Loading pictures...</div></main>
+
+<main class="gallery" id="gallery">
+<div class="empty">Loading pictures...</div>
+</main>
 
 <nav class="bottom">
 <a href="./index.html"><b>⌂</b>Home</a>
@@ -39,36 +48,83 @@ h1{font-size:21px;margin:15px}
 
 <script>
 const API="https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function normalize(p){
- const type=String(p.content_type||p.type||"").toLowerCase();
- const url=p.media_url||p.url||"";
- const path=url.split("?")[0].toLowerCase();
- let kind="other";
- if(type.includes("gif")||type.includes("animation")||path.endsWith(".gif"))kind="gif";
- else if(type.includes("video")||/\.(mp4|webm|mov|m4v)$/i.test(path))kind="video";
- else if(type.includes("image")||/\.(jpg|jpeg|png|webp|avif)$/i.test(path))kind="image";
- return {url,kind,creator:p.creator_display_name||p.creator_username||"Creator",caption:p.text_content||""};
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[char]));
 }
+
+function getKind(post){
+ const format=String(post.media_format||"").toLowerCase();
+ const type=String(post.content_type||post.type||"").toLowerCase();
+ const url=String(post.media_url||post.url||"");
+ const path=url.split("?")[0].toLowerCase();
+
+ if(format==="gif"||format==="image/gif"||path.endsWith(".gif"))return "gif";
+ if(type.includes("video")||["mp4","webm","mov","m4v"].includes(format)||/\.(mp4|webm|mov|m4v)$/i.test(path))return "video";
+ if(type.includes("image")||["jpg","jpeg","png","webp","avif"].includes(format)||/\.(jpg|jpeg|png|webp|avif)$/i.test(path))return "image";
+ return "other";
+}
+
+function getMetadata(post){
+ const parts=[];
+
+ if(post.media_width&&post.media_height){
+  parts.push(post.media_width+" × "+post.media_height+" px");
+ }
+
+ if(post.media_size){
+  const size=Number(post.media_size);
+  parts.push(size>=1048576?(size/1048576).toFixed(1)+" MB":Math.round(size/1024)+" KB");
+ }
+
+ return parts.join(" · ");
+}
+
 async function load(){
  const gallery=document.getElementById("gallery");
+
  try{
-  const r=await fetch(API+"?refresh="+Date.now(),{cache:"no-store"});
-  if(!r.ok)throw Error("API error "+r.status);
-  const data=await r.json();
-  const raw=Array.isArray(data)?data:(data.posts||[]);
-  const posts=raw.map(normalize).filter(p=>p.url&&p.kind==="image");
-  if(!posts.length){gallery.innerHTML='<div class="empty">No pictures have been published yet.</div>';return;}
-  gallery.innerHTML=posts.map(p=>`
-   <article class="photo">
-    <img src="${esc(p.url)}" loading="lazy" alt="">
-    <p>${esc(p.creator)}${p.caption?" · "+esc(p.caption):""}</p>
-   </article>`).join("");
- }catch(e){
-  console.error(e);
+  const response=await fetch(API+"?refresh="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw Error("API error "+response.status);
+
+  const data=await response.json();
+  const posts=Array.isArray(data)?data:(data.posts||[]);
+
+  const pictures=posts.map(post=>({
+   ...post,
+   url:post.media_url||post.url||"",
+   kind:getKind(post)
+  })).filter(post=>post.url&&post.kind==="image");
+
+  if(!pictures.length){
+   gallery.innerHTML='<div class="empty">No pictures have been published yet.</div>';
+   return;
+  }
+
+  gallery.innerHTML=pictures.map(post=>{
+   const creator=post.creator_display_name||post.creator_username||"Creator";
+   const metadata=getMetadata(post);
+
+   return `
+    <article class="photo">
+     <img src="${esc(post.url)}" loading="lazy" alt="${esc(post.text_content||"TokStar picture")}">
+     <div class="photo-info">
+      <div class="photo-creator">${esc(creator)}</div>
+      ${post.text_content?'<div class="photo-caption">'+esc(post.text_content)+'</div>':""}
+      ${metadata?'<div class="metadata">'+esc(metadata)+'</div>':""}
+     </div>
+    </article>
+   `;
+  }).join("");
+
+ }catch(error){
+  console.error(error);
   gallery.innerHTML='<div class="empty">Could not load pictures. Check your connection and refresh.</div>';
  }
 }
+
 load();
 </script>
 </body>
