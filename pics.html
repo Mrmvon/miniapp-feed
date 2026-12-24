@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08090d">
+<title>TokStar — Pics</title>
+<style>
+:root{--bg:#08090d;--panel:#141621;--text:#f5f5fa;--muted:#9295a5;--accent:#a78bfa;--border:#292c39}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:75px}
+header{position:sticky;top:0;z-index:10;background:#08090df5;border-bottom:1px solid var(--border);padding:14px 15px}
+.logo{font-size:22px;font-weight:900}.logo span{color:var(--accent)}
+h1{font-size:21px;margin:15px}
+.subtitle{font-size:12px;color:var(--muted);margin:-8px 15px 16px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 10px}
+.photo{background:var(--panel);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.photo img{display:block;width:100%;height:230px;object-fit:contain;background:#030407}
+.photo p{margin:0;padding:9px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{grid-column:1/-1;margin:15px 0;padding:25px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted)}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:65px;background:#11131bf7;border-top:1px solid var(--border);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.bottom a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:11px;padding:9px 2px}
+.bottom b{display:block;font-size:21px;margin-bottom:3px}
+.bottom a.active{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><div class="logo">Tok<span>Star</span></div></header>
+<h1>▧ Pics</h1>
+<p class="subtitle">Pictures from TokStar creators</p>
+<main class="gallery" id="gallery"><div class="empty">Loading pictures...</div></main>
+
+<nav class="bottom">
+<a href="./index.html"><b>⌂</b>Home</a>
+<a href="./videos.html"><b>▶</b>Videos</a>
+<a class="active" href="./pics.html"><b>▧</b>Pics</a>
+</nav>
+
+<script>
+const API="https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function normalize(p){
+ const type=String(p.content_type||p.type||"").toLowerCase();
+ const url=p.media_url||p.url||"";
+ const path=url.split("?")[0].toLowerCase();
+ let kind="other";
+ if(type.includes("gif")||type.includes("animation")||path.endsWith(".gif"))kind="gif";
+ else if(type.includes("video")||/\.(mp4|webm|mov|m4v)$/i.test(path))kind="video";
+ else if(type.includes("image")||/\.(jpg|jpeg|png|webp|avif)$/i.test(path))kind="image";
+ return {url,kind,creator:p.creator_display_name||p.creator_username||"Creator",caption:p.text_content||""};
+}
+async function load(){
+ const gallery=document.getElementById("gallery");
+ try{
+  const r=await fetch(API+"?refresh="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("API error "+r.status);
+  const data=await r.json();
+  const raw=Array.isArray(data)?data:(data.posts||[]);
+  const posts=raw.map(normalize).filter(p=>p.url&&p.kind==="image");
+  if(!posts.length){gallery.innerHTML='<div class="empty">No pictures have been published yet.</div>';return;}
+  gallery.innerHTML=posts.map(p=>`
+   <article class="photo">
+    <img src="${esc(p.url)}" loading="lazy" alt="">
+    <p>${esc(p.creator)}${p.caption?" · "+esc(p.caption):""}</p>
+   </article>`).join("");
+ }catch(e){
+  console.error(e);
+  gallery.innerHTML='<div class="empty">Could not load pictures. Check your connection and refresh.</div>';
+ }
+}
+load();
+</script>
+</body>
+</html>
