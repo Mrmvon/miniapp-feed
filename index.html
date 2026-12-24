@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -120,7 +119,7 @@ html, body {
   height: 100%;
 }
 
-/* TWO-ROW HEADER */
+/* HEADER */
 header {
   position: fixed;
   top: 0;
@@ -130,12 +129,18 @@ header {
   z-index: 10;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
   justify-content: center;
   gap: 7px;
   padding: 8px 16px 6px;
   background: rgba(8,9,13,.97);
   border-bottom: 1px solid #242531;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
 }
 
 .logo {
@@ -150,7 +155,28 @@ header {
   color: var(--accent);
 }
 
-/* NAVIGATION TABS */
+/* VIDEOS AND PICS BESIDE LOGO */
+.top-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.top-link {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 7px 0;
+}
+
+.top-link:active {
+  color: white;
+}
+
+/* FOLLOWING / FOR YOU / DISCOVER */
 .tabs {
   display: flex;
   align-items: center;
@@ -517,14 +543,19 @@ header {
 <div id="siteContent">
 
 <header>
-  <div class="logo">Tok<span>Star</span></div>
+  <div class="header-top">
+    <div class="logo">Tok<span>Star</span></div>
+
+    <nav class="top-links">
+      <a class="top-link" href="./videos.html">Videos</a>
+      <a class="top-link" href="./pics.html">Pics</a>
+    </nav>
+  </div>
 
   <nav class="tabs">
     <a class="tab" href="#" data-tab="following">Following</a>
     <a class="tab active" href="#" data-tab="foryou">For You</a>
     <a class="tab" href="#" data-tab="discover">Discover</a>
-    <a class="tab" href="./videos.html">Videos</a>
-    <a class="tab" href="./pics.html">Pics</a>
   </nav>
 </header>
 
