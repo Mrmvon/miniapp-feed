@@ -59,13 +59,14 @@
       position: relative;
       width: 100%;
       height: 100%;
+      flex: 0 0 100%;
       scroll-snap-align: start;
       scroll-snap-stop: always;
       overflow: hidden;
       background: #07080c;
+      container-type: size;
     }
 
-    /* Blurred ambient backdrop when contain mode is active */
     .reel-backdrop {
       position: absolute;
       inset: 0;
@@ -87,9 +88,9 @@
       height: 100%;
       max-width: 100%;
       max-height: 100%;
-      object-fit: cover;
       object-position: center center;
       display: block;
+      transition: object-fit 0.15s ease;
     }
 
     .reel-media.fit-cover {
@@ -124,7 +125,6 @@
       z-index: 10;
     }
 
-    /* Thin video progress bar pinned to bottom of each reel */
     .progress-track {
       position: absolute;
       left: 0;
@@ -211,39 +211,24 @@
     <!-- Top Feed Header Bar -->
     <header class="fixed top-0 left-0 right-0 z-30 pt-3 px-4 flex flex-col gap-2 pointer-events-none">
       <div class="flex items-center justify-between gap-2">
-        <!-- Left mode/environment badge -->
         <div id="envBadge" class="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/90 max-w-[120px]">
           <span id="envDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
           <span id="envLabel" class="truncate">Preview</span>
         </div>
 
-        <!-- Center Category Tabs -->
         <nav aria-label="Feed Tabs" class="pointer-events-auto flex items-center gap-4 px-2 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10">
-          <button
-            id="tab-following"
-            onclick="switchTab('following')"
-            class="feed-tab relative px-2 py-1 text-sm font-semibold text-white/65 hover:text-white transition rounded-full"
-          >
+          <button id="tab-following" onclick="switchTab('following')" class="feed-tab relative px-2 py-1 text-sm font-semibold text-white/65 hover:text-white transition rounded-full">
             Following
           </button>
-          <button
-            id="tab-foryou"
-            onclick="switchTab('foryou')"
-            class="feed-tab relative px-2.5 py-1 text-sm font-bold text-white transition rounded-full"
-          >
+          <button id="tab-foryou" onclick="switchTab('foryou')" class="feed-tab relative px-2.5 py-1 text-sm font-bold text-white transition rounded-full">
             For You
             <span id="indicator-foryou" class="tab-underline block h-0.5 w-5 mx-auto mt-0.5 rounded-full bg-[#fe2c55]"></span>
           </button>
-          <button
-            id="tab-affiliate"
-            onclick="switchTab('affiliate')"
-            class="feed-tab relative px-2 py-1 text-sm font-semibold text-amber-300/85 hover:text-amber-200 transition rounded-full"
-          >
+          <button id="tab-affiliate" onclick="switchTab('affiliate')" class="feed-tab relative px-2 py-1 text-sm font-semibold text-amber-300/85 hover:text-amber-200 transition rounded-full">
             Stars ★
           </button>
         </nav>
 
-        <!-- Right Mute / Unmute Toggle -->
         <button
           id="btnSoundToggle"
           onclick="toggleMute()"
@@ -259,7 +244,20 @@
       </div>
     </header>
 
-    <!-- Toast / Status Banner -->
+    <!-- Floating "Top" Arrow Button -->
+    <button
+      id="btnScrollTop"
+      onclick="scrollToTopReel()"
+      aria-label="Scroll to top"
+      class="fixed left-3.5 bottom-20 z-30 hidden items-center gap-1.5 px-3 py-2 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-xs font-bold text-white shadow-lg hover:bg-black/90 active:scale-95 transition"
+    >
+      <svg class="w-4 h-4 text-[#25f4ee]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+      </svg>
+      <span>Top</span>
+    </button>
+
+    <!-- Toast Banner -->
     <div
       id="toastBanner"
       class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900/95 border border-white/15 text-xs font-medium text-white shadow-xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-200 -translate-y-2"
@@ -319,7 +317,7 @@
 
     <!-- Comment Drawer Modal -->
     <div id="commentModal" class="fixed inset-0 z-50 hidden flex-col justify-end" role="dialog" aria-modal="true" aria-labelledby="commentModalTitle">
-      <div id="commentBackdrop" onclick="closeComments()" class="drawer-backdrop absolute inset-0 bg-black/70 backdrop-blur-xs opacity-0"></div>
+      <div id="commentBackdrop" onclick="closeComments()" class="drawer-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0"></div>
       <div id="commentPanel" class="drawer-panel relative z-10 w-full max-h-[76vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
         <div class="pt-3 pb-3 px-4 border-b border-white/10 flex items-center justify-between">
           <div class="w-8"></div>
@@ -353,7 +351,7 @@
 
     <!-- Discover / Saved / Profile / Affiliate Info Sheet -->
     <div id="sheetModal" class="fixed inset-0 z-50 hidden flex-col justify-end" role="dialog" aria-modal="true">
-      <div id="sheetBackdrop" onclick="closeSheet()" class="drawer-backdrop absolute inset-0 bg-black/70 backdrop-blur-xs opacity-0"></div>
+      <div id="sheetBackdrop" onclick="closeSheet()" class="drawer-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0"></div>
       <div id="sheetPanel" class="drawer-panel relative z-10 w-full max-h-[80vh] bg-[#141722] border-t border-white/15 rounded-t-3xl flex flex-col translate-y-full">
         <div class="pt-3 pb-3 px-4 border-b border-white/10 flex items-center justify-between">
           <div class="w-8"></div>
@@ -375,6 +373,7 @@
   <script>
     const VIDEOS_JSON_URL = "./videos.json";
     const APPS_JSON_URL = "./apps.json";
+    const STORAGE_KEY = "tokstar_last_reel_v1";
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isInTelegram = Boolean(tg && tg.initData && tg.initData.length > 0);
@@ -385,8 +384,7 @@
         return tgParam.trim();
       }
       const urlParams = new URLSearchParams(window.location.search);
-      const queryParam = urlParams.get("startapp") || urlParams.get("ref") || "";
-      return queryParam.trim();
+      return (urlParams.get("startapp") || urlParams.get("ref") || "").trim();
     }
 
     const START_PARAM = getStartParam();
@@ -401,9 +399,7 @@
         return parsed.toString();
       } catch (_) {
         const sep = url.includes("?") ? "&" : "?";
-        return url.includes("startapp=")
-          ? url
-          : `${url}${sep}startapp=${encodeURIComponent(START_PARAM)}`;
+        return url.includes("startapp=") ? url : `${url}${sep}startapp=${encodeURIComponent(START_PARAM)}`;
       }
     }
 
@@ -431,9 +427,7 @@
       } else {
         envDot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
         envLabel.textContent = START_PARAM ? `Ref: ${START_PARAM}` : "Preview";
-        envBadge.title = START_PARAM
-          ? `Referral parameter active: ${START_PARAM}`
-          : "Running outside Telegram client with preview fallback";
+        envBadge.title = START_PARAM ? `Referral parameter active: ${START_PARAM}` : "Preview fallback";
       }
     }
 
@@ -491,6 +485,10 @@
     ];
 
     let APPS = [];
+    const playbackTimes = new Map();
+    let feedObserver = null;
+    let isWrappingScroll = false;
+    let isRestoringPosition = false;
 
     const state = {
       activeTab: "foryou",
@@ -499,6 +497,62 @@
       activeCommentReelId: null,
       muted: true
     };
+
+    function loadSavedPosition() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.times && typeof parsed.times === "object") {
+            Object.entries(parsed.times).forEach(([id, sec]) => {
+              const num = Number(sec);
+              if (Number.isFinite(num) && num >= 0) playbackTimes.set(id, num);
+            });
+          }
+          return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function savePosition(reelId, currentTime = null) {
+      try {
+        if (reelId && Number.isFinite(currentTime) && currentTime >= 0) {
+          playbackTimes.set(reelId, currentTime);
+        }
+        const timesObj = Object.fromEntries(playbackTimes.entries());
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            tab: state.activeTab,
+            reelId: reelId || state.activeReelId,
+            times: timesObj,
+            updatedAt: Date.now()
+          })
+        );
+      } catch (_) {}
+    }
+
+    function flushSavedPosition() {
+      const activeVideo = document.getElementById(`media-${state.activeReelId}`);
+      const sec = activeVideo && activeVideo.tagName === "VIDEO" ? activeVideo.currentTime : null;
+      savePosition(state.activeReelId, sec);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) flushSavedPosition();
+    });
+    window.addEventListener("pagehide", flushSavedPosition);
+    window.addEventListener("beforeunload", flushSavedPosition);
+
+    const savedPos = loadSavedPosition();
+    if (savedPos?.tab && ["following", "foryou", "affiliate"].includes(savedPos.tab)) {
+      state.activeTab = savedPos.tab;
+    }
+    if (savedPos?.reelId) {
+      state.activeReelId = savedPos.reelId;
+    }
 
     const canvasControllers = new Map();
 
@@ -525,14 +579,9 @@
     function normalizeVideoReel(item, index, defaultApp) {
       const resolvedUrl = resolveRepoUrl(item.url || item.mediaUrl || item.video_url || "");
       const mediaType = detectMediaType(resolvedUrl, item.mediaType || item.type);
-      const rawAffiliateUrl =
-        (item.affiliate_url && item.affiliate_url.trim()) ||
-        (defaultApp && defaultApp.url) ||
-        "https://t.me/";
+      const rawAffiliateUrl = (item.affiliate_url && item.affiliate_url.trim()) || (defaultApp && defaultApp.url) || "https://t.me/";
       const affiliateUrl = appendStartParam(rawAffiliateUrl);
-      const ctaLabel = defaultApp?.name
-        ? `${defaultApp.icon || "★"} ${defaultApp.name}`
-        : item.title || "Open Mini App";
+      const ctaLabel = defaultApp?.name ? `${defaultApp.icon || "★"} ${defaultApp.name}` : item.title || "Open Mini App";
       const commissionBadge = defaultApp?.stars_rate || "Stars RevShare";
       const rawFit = (item.fit || "auto").toLowerCase();
       const fit = ["auto", "cover", "contain"].includes(rawFit) ? rawFit : "auto";
@@ -593,7 +642,9 @@
           });
           const normalized = sorted.map((v, i) => normalizeVideoReel(v, i, defaultApp));
           REELS.splice(0, REELS.length, ...normalized);
-          state.activeReelId = REELS[0].id;
+          if (!REELS.some((r) => r.id === state.activeReelId)) {
+            state.activeReelId = REELS[0].id;
+          }
         }
       } catch (err) {
         console.warn("videos.json fetch failed, keeping fallback REELS:", err);
@@ -684,7 +735,35 @@
         }
       });
 
-      renderFeed();
+      const items = getFilteredReels();
+      state.activeReelId = items[0]?.id || REELS[0].id;
+      renderFeed({ restoreSaved: false });
+      const container = document.getElementById("feedContainer");
+      if (container) container.scrollTop = 0;
+      updateTopButtonVisibility();
+      savePosition(state.activeReelId);
+    }
+
+    function scrollToTopReel() {
+      triggerHaptic("selection");
+      const container = document.getElementById("feedContainer");
+      if (!container) return;
+      container.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Back to top");
+    }
+
+    function updateTopButtonVisibility() {
+      const btn = document.getElementById("btnScrollTop");
+      const container = document.getElementById("feedContainer");
+      if (!btn || !container) return;
+      const threshold = (container.clientHeight || window.innerHeight) * 0.6;
+      if (container.scrollTop > threshold) {
+        btn.classList.remove("hidden");
+        btn.classList.add("inline-flex");
+      } else {
+        btn.classList.add("hidden");
+        btn.classList.remove("inline-flex");
+      }
     }
 
     function renderMediaMarkup(reel) {
@@ -703,7 +782,6 @@
             webkit-playsinline
             loop
             ${state.muted ? "muted" : ""}
-            autoplay
             preload="metadata"
             onerror="handleMediaError('${reel.id}')"
           ></video>
@@ -732,85 +810,141 @@
       return fallbackCanvas;
     }
 
-    function applySmartMediaSizing(reel) {
-      const el = document.getElementById(`media-${reel.id}`);
-      const backdrop = document.getElementById(`backdrop-${reel.id}`);
-      const container = document.getElementById(reel.id);
+    function applySmartMediaSizing(reelOrId) {
+      const elId = typeof reelOrId === "string" ? reelOrId : reelOrId.id;
+      const baseId = elId.replace(/^sentinel-(top|bottom)-/, "");
+      const reel = REELS.find((r) => r.id === baseId) || (typeof reelOrId === "object" ? reelOrId : null);
+
+      const el = document.getElementById(`media-${elId}`);
+      const backdrop = document.getElementById(`backdrop-${elId}`);
+      const container = document.getElementById(elId);
       if (!el || !container) return;
 
-      const preferredFit = reel.fit || "auto";
-      const containerRatio = (container.clientWidth || 1) / (container.clientHeight || 1);
+      const cw = container.clientWidth || window.innerWidth;
+      const ch = container.clientHeight || window.innerHeight;
+      if (!cw || !ch) return;
 
-      const decide = (natW, natH) => {
-        if (!natW || !natH) return;
-        const mediaRatio = natW / natH;
-        const ratioDelta = Math.max(mediaRatio / containerRatio, containerRatio / mediaRatio);
+      const containerRatio = cw / ch;
+      const preferredFit = (reel?.fit || "auto").toLowerCase();
 
+      const applyFit = (natW, natH) => {
         let useContain = false;
-        if (preferredFit === "contain") useContain = true;
-        else if (preferredFit === "cover") useContain = false;
-        else useContain = ratioDelta > 1.45;
+
+        if (preferredFit === "contain") {
+          useContain = true;
+        } else if (preferredFit === "cover") {
+          useContain = false;
+        } else if (natW && natH) {
+          const mediaRatio = natW / natH;
+          const ratioDelta = Math.max(mediaRatio / containerRatio, containerRatio / mediaRatio);
+          useContain = ratioDelta > 1.35;
+        }
 
         el.classList.toggle("fit-contain", useContain);
         el.classList.toggle("fit-cover", !useContain);
+
         if (backdrop) {
           backdrop.style.display = useContain ? "block" : "none";
         }
       };
 
       if (el.tagName === "VIDEO") {
-        if (el.videoWidth && el.videoHeight) decide(el.videoWidth, el.videoHeight);
-        el.addEventListener("loadedmetadata", () => decide(el.videoWidth, el.videoHeight), { once: true });
+        if (el.videoWidth && el.videoHeight) {
+          applyFit(el.videoWidth, el.videoHeight);
+        } else {
+          applyFit(0, 0);
+        }
+        el.onloadedmetadata = () => applyFit(el.videoWidth, el.videoHeight);
       } else if (el.tagName === "IMG") {
-        if (el.complete && el.naturalWidth) decide(el.naturalWidth, el.naturalHeight);
-        el.addEventListener("load", () => decide(el.naturalWidth, el.naturalHeight), { once: true });
+        if (el.complete && el.naturalWidth) {
+          applyFit(el.naturalWidth, el.naturalHeight);
+        } else {
+          applyFit(0, 0);
+        }
+        el.onload = () => applyFit(el.naturalWidth, el.naturalHeight);
       }
     }
+
+    function refitAllMedia() {
+      document.querySelectorAll(".reel-item").forEach((item) => {
+        applySmartMediaSizing(item.id);
+      });
+    }
+
+    window.addEventListener("orientationchange", () => {
+      setTimeout(refitAllMedia, 150);
+    });
+    window.addEventListener("resize", refitAllMedia);
 
     function handleMediaError(reelId) {
       const mediaEl = document.getElementById(`media-${reelId}`);
       const backdropEl = document.getElementById(`backdrop-${reelId}`);
       if (mediaEl) mediaEl.style.display = "none";
       if (backdropEl) backdropEl.style.display = "none";
-      const ctrl = canvasControllers.get(reelId);
-      if (ctrl && !ctrl.active) {
-        ctrl.active = true;
-        startCanvasLoop(reelId);
+      if (reelId === state.activeReelId) {
+        const ctrl = canvasControllers.get(reelId);
+        if (ctrl && !ctrl.active) {
+          ctrl.active = true;
+          startCanvasLoop(reelId);
+        }
       }
       showToast("Media failed to load — showing canvas fallback");
     }
 
     function attachProgressListeners(items) {
+      let lastSavedSecond = -1;
       items.forEach((reel) => {
+        const baseId = reel.isSentinel ? reel.id.replace(/^sentinel-(top|bottom)-/, "") : reel.id;
         const video = document.getElementById(`media-${reel.id}`);
         const fill = document.getElementById(`progress-${reel.id}`);
         if (!video || video.tagName !== "VIDEO" || !fill) return;
+
+        const seekToSavedTime = () => {
+          const savedTime = playbackTimes.get(baseId);
+          if (savedTime && savedTime > 0 && Number.isFinite(video.duration) && savedTime < video.duration - 0.5) {
+            video.currentTime = savedTime;
+          }
+        };
+
+        video.addEventListener("loadedmetadata", seekToSavedTime, { once: true });
 
         video.addEventListener("timeupdate", () => {
           if (video.duration && video.duration > 0) {
             const pct = Math.min(100, (video.currentTime / video.duration) * 100);
             fill.style.width = `${pct}%`;
           }
+          const sec = Math.floor(video.currentTime || 0);
+          if (baseId === state.activeReelId && sec !== lastSavedSecond && sec % 2 === 0) {
+            lastSavedSecond = sec;
+            savePosition(baseId, video.currentTime);
+          }
         });
       });
     }
 
-    function renderFeed() {
+    function renderFeed({ restoreSaved = false } = {}) {
       stopAllCanvases();
       const container = document.getElementById("feedContainer");
       const items = getFilteredReels();
 
-      container.innerHTML = items
+      const useSentinels = items.length > 1;
+      const tailClone = useSentinels ? { ...items[items.length - 1], id: `sentinel-top-${items[items.length - 1].id}`, isSentinel: "top" } : null;
+      const headClone = useSentinels ? { ...items[0], id: `sentinel-bottom-${items[0].id}`, isSentinel: "bottom" } : null;
+      const displayItems = useSentinels ? [tailClone, ...items, headClone] : items;
+
+      container.innerHTML = displayItems
         .map((reel) => {
           const isPaused = state.pausedReels.has(reel.id);
+          const baseId = reel.isSentinel ? reel.id.replace(/^sentinel-(top|bottom)-/, "") : reel.id;
           return `
             <article
               id="${reel.id}"
-              data-reel-id="${reel.id}"
+              data-reel-id="${baseId}"
+              ${reel.isSentinel ? `data-sentinel="${reel.isSentinel}"` : ""}
               class="reel-item"
               aria-label="Short video by ${escapeHtml(reel.creator)}"
             >
-              ${renderMediaMarkup(reel)}
+              ${renderMediaMarkup({ ...reel, id: reel.id })}
 
               <div class="scrim-top"></div>
               <div class="scrim-bottom"></div>
@@ -830,7 +964,7 @@
               <aside class="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-4">
                 <div class="relative mb-1">
                   <button
-                    onclick="toggleFollow('${reel.id}')"
+                    onclick="toggleFollow('${baseId}')"
                     aria-label="Follow ${escapeHtml(reel.creator)}"
                     class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#fe2c55] via-purple-500 to-[#25f4ee] p-[2px] shadow-lg active:scale-95 transition"
                   >
@@ -839,8 +973,8 @@
                     </span>
                   </button>
                   <button
-                    id="followBadge-${reel.id}"
-                    onclick="toggleFollow('${reel.id}')"
+                    id="followBadge-${baseId}"
+                    onclick="toggleFollow('${baseId}')"
                     aria-label="Toggle follow status"
                     class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full ${
                       reel.following ? "bg-emerald-400 text-black" : "bg-[#fe2c55] text-white"
@@ -850,10 +984,10 @@
                   </button>
                 </div>
 
-                <button onclick="toggleLike('${reel.id}')" aria-label="Like video" class="flex flex-col items-center gap-1 active:scale-90 transition">
+                <button onclick="toggleLike('${baseId}')" aria-label="Like video" class="flex flex-col items-center gap-1 active:scale-90 transition">
                   <span class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center">
                     <svg
-                      id="likeIcon-${reel.id}"
+                      id="likeIcon-${baseId}"
                       class="w-6 h-6 transition-transform duration-200 ${reel.liked ? "text-[#fe2c55] scale-110 fill-current" : "text-white"}"
                       fill="${reel.liked ? "currentColor" : "none"}"
                       stroke="currentColor"
@@ -863,22 +997,22 @@
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                     </svg>
                   </span>
-                  <span id="likeCount-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">${formatCount(reel.likes)}</span>
+                  <span id="likeCount-${baseId}" class="text-[11px] font-semibold text-white drop-shadow">${formatCount(reel.likes)}</span>
                 </button>
 
-                <button onclick="openComments('${reel.id}')" aria-label="Open comments" class="flex flex-col items-center gap-1 active:scale-90 transition">
+                <button onclick="openComments('${baseId}')" aria-label="Open comments" class="flex flex-col items-center gap-1 active:scale-90 transition">
                   <span class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
                   </span>
-                  <span id="commentCount-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">${formatCount(reel.comments.length)}</span>
+                  <span id="commentCount-${baseId}" class="text-[11px] font-semibold text-white drop-shadow">${formatCount(reel.comments.length)}</span>
                 </button>
 
-                <button onclick="toggleBookmark('${reel.id}')" aria-label="Bookmark video" class="flex flex-col items-center gap-1 active:scale-90 transition">
+                <button onclick="toggleBookmark('${baseId}')" aria-label="Bookmark video" class="flex flex-col items-center gap-1 active:scale-90 transition">
                   <span class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center">
                     <svg
-                      id="bookmarkIcon-${reel.id}"
+                      id="bookmarkIcon-${baseId}"
                       class="w-6 h-6 transition ${reel.bookmarked ? "text-amber-300 fill-current" : "text-white"}"
                       fill="${reel.bookmarked ? "currentColor" : "none"}"
                       stroke="currentColor"
@@ -888,10 +1022,10 @@
                       <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                     </svg>
                   </span>
-                  <span id="bookmarkLabel-${reel.id}" class="text-[11px] font-semibold text-white drop-shadow">${reel.bookmarked ? "Saved" : "Save"}</span>
+                  <span id="bookmarkLabel-${baseId}" class="text-[11px] font-semibold text-white drop-shadow">${reel.bookmarked ? "Saved" : "Save"}</span>
                 </button>
 
-                <button onclick="shareReel('${reel.id}')" aria-label="Share video" class="flex flex-col items-center gap-1 active:scale-90 transition">
+                <button onclick="shareReel('${baseId}')" aria-label="Share video" class="flex flex-col items-center gap-1 active:scale-90 transition">
                   <span class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -922,7 +1056,7 @@
                   ${reel.hashtags
                     .map(
                       (tag) =>
-                        `<button onclick="filterByTag('${escapeHtml(tag)}')" class="px-2.5 py-0.5 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-xs border border-white/10 text-[11px] font-medium text-white/90 transition">${escapeHtml(tag)}</button>`
+                        `<button onclick="filterByTag('${escapeHtml(tag)}')" class="px-2.5 py-0.5 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-sm border border-white/10 text-[11px] font-medium text-white/90 transition">${escapeHtml(tag)}</button>`
                     )
                     .join("")}
                 </div>
@@ -935,7 +1069,7 @@
                 </div>
 
                 <button
-                  onclick="launchAffiliateApp('${reel.id}')"
+                  onclick="launchAffiliateApp('${baseId}')"
                   class="mt-1 w-full max-w-xs py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-[#fe2c55] to-[#ff5858] hover:brightness-110 active:scale-[0.98] text-white font-bold text-xs shadow-lg shadow-[#fe2c55]/30 flex items-center justify-between gap-2 transition"
                 >
                   <span class="flex items-center gap-1.5 truncate">
@@ -952,14 +1086,49 @@
         })
         .join("");
 
-      attachTapListeners(items);
-      attachProgressListeners(items);
-      items.forEach(applySmartMediaSizing);
-      setupCanvasesAndObserver(items);
+      attachTapListeners(displayItems);
+      attachProgressListeners(displayItems);
+      displayItems.forEach((item) => applySmartMediaSizing(item.id));
+      setupCanvasesAndObserver(displayItems, items);
+
+      if (restoreSaved) {
+        const targetEl = document.getElementById(state.activeReelId);
+        if (targetEl) {
+          isRestoringPosition = true;
+          const prevBehavior = container.style.scrollBehavior;
+          container.style.scrollBehavior = "auto";
+          container.scrollTop = targetEl.offsetTop;
+          requestAnimationFrame(() => {
+            container.style.scrollBehavior = prevBehavior;
+            const video = document.getElementById(`media-${state.activeReelId}`);
+            const savedSec = playbackTimes.get(state.activeReelId);
+            if (video && video.tagName === "VIDEO" && savedSec > 0) {
+              const applySeek = () => {
+                if (Number.isFinite(video.duration) && savedSec < video.duration - 0.5) {
+                  video.currentTime = savedSec;
+                }
+              };
+              applySeek();
+              video.addEventListener("loadedmetadata", applySeek, { once: true });
+              if (!state.pausedReels.has(state.activeReelId)) {
+                video.play().catch(() => {});
+              }
+            }
+            if (savedSec && savedSec >= 1) {
+              showToast(`Resumed at ${Math.floor(savedSec)}s`);
+            }
+            setTimeout(() => {
+              isRestoringPosition = false;
+            }, 350);
+          });
+        }
+      }
+      updateTopButtonVisibility();
     }
 
     function attachTapListeners(items) {
       items.forEach((reel) => {
+        const baseId = reel.isSentinel ? reel.id.replace(/^sentinel-(top|bottom)-/, "") : reel.id;
         const surface = document.querySelector(`[data-tap-surface="${reel.id}"]`);
         if (!surface) return;
 
@@ -976,7 +1145,7 @@
             clearTimeout(singleTapTimeout);
             lastTapTime = 0;
             spawnHeartBurst(reel.id, x, y);
-            ensureLiked(reel.id);
+            ensureLiked(baseId);
             triggerHaptic("medium");
           } else {
             lastTapTime = now;
@@ -1021,7 +1190,10 @@
         state.pausedReels.add(reelId);
         if (badge) badge.classList.remove("hidden");
         if (disc) disc.classList.add("spin-paused");
-        if (mediaEl && mediaEl.tagName === "VIDEO") mediaEl.pause();
+        if (mediaEl && mediaEl.tagName === "VIDEO") {
+          mediaEl.pause();
+          savePosition(reelId.replace(/^sentinel-(top|bottom)-/, ""), mediaEl.currentTime);
+        }
       }
     }
 
@@ -1049,9 +1221,7 @@
       const countEl = document.getElementById(`likeCount-${reel.id}`);
       if (icon) {
         icon.setAttribute("fill", reel.liked ? "currentColor" : "none");
-        icon.className = `w-6 h-6 transition-transform duration-200 ${
-          reel.liked ? "text-[#fe2c55] scale-110 fill-current" : "text-white"
-        }`;
+        icon.className = `w-6 h-6 transition-transform duration-200 ${reel.liked ? "text-[#fe2c55] scale-110 fill-current" : "text-white"}`;
       }
       if (countEl) countEl.textContent = formatCount(reel.likes);
     }
@@ -1242,7 +1412,7 @@
 
       if (target === "home") {
         closeSheet();
-        document.getElementById("feedContainer").scrollTo({ top: 0, behavior: "smooth" });
+        scrollToTopReel();
         return;
       }
 
@@ -1255,7 +1425,7 @@
                     <div class="font-semibold text-white truncate">${escapeHtml(a.icon || "★")} ${escapeHtml(a.name)}</div>
                     <div class="text-[11px] text-amber-300">${escapeHtml(a.stars_rate || "Stars")} • ${escapeHtml(a.category || "Mini App")}</div>
                   </div>
-                  <button onclick="copyToClipboard('${escapeHtml(appendStartParam(a.url || ""))}')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0">
+                  <button data-copy-url="${escapeHtml(appendStartParam(a.url || ""))}" class="copy-app-btn px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0">
                     Copy Link
                   </button>
                 </div>
@@ -1277,6 +1447,9 @@
           </div>
           `
         );
+        document.querySelectorAll(".copy-app-btn").forEach((btn) => {
+          btn.addEventListener("click", () => copyToClipboard(btn.getAttribute("data-copy-url") || ""));
+        });
         return;
       }
 
@@ -1346,6 +1519,7 @@
         const handle = user?.username ? `@${user.username}` : "@preview_viewer";
         const likedCount = REELS.filter((r) => r.liked).length;
         const savedCount = REELS.filter((r) => r.bookmarked).length;
+        const lastSec = Math.floor(playbackTimes.get(state.activeReelId) || 0);
 
         openSheet(
           "Mini App Profile",
@@ -1357,7 +1531,7 @@
               </div>
               <div>
                 <div class="text-sm font-bold text-white">${escapeHtml(displayName)}</div>
-                <div class="text-xs text-white/60">${escapeHtml(handle)} • ${isInTelegram ? "Telegram Client" : "Web Fallback"}</div>
+                <div class="text-xs text-white/60">${escapeHtml(handle)} • Last spot: ${escapeHtml(state.activeReelId)} (${lastSec}s)</div>
               </div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center">
@@ -1425,6 +1599,10 @@
     }
 
     function stopAllCanvases() {
+      if (feedObserver) {
+        feedObserver.disconnect();
+        feedObserver = null;
+      }
       canvasControllers.forEach((ctrl) => {
         ctrl.active = false;
         if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
@@ -1437,7 +1615,8 @@
       const ctrl = canvasControllers.get(reelId);
       const canvas = document.getElementById(`canvas-${reelId}`);
       const parent = document.getElementById(reelId);
-      const reel = REELS.find((r) => r.id === reelId);
+      const baseId = reelId.replace(/^sentinel-(top|bottom)-/, "");
+      const reel = REELS.find((r) => r.id === baseId);
       if (!ctrl || !canvas || !parent || !reel) return;
 
       if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
@@ -1513,10 +1692,10 @@
       ctrl.rafId = requestAnimationFrame(step);
     }
 
-    function setupCanvasesAndObserver(items) {
+    function setupCanvasesAndObserver(displayItems, realItems) {
       const container = document.getElementById("feedContainer");
 
-      items.forEach((reel) => {
+      displayItems.forEach((reel) => {
         const canvas = document.getElementById(`canvas-${reel.id}`);
         const parent = document.getElementById(reel.id);
         const mediaEl = document.getElementById(`media-${reel.id}`);
@@ -1527,7 +1706,7 @@
 
         const ctx = canvas.getContext("2d");
         const ctrl = {
-          active: !hasMedia && reel.id === items[0].id,
+          active: false,
           rafId: null,
           resizeObserver: null,
           t: Math.random() * 100
@@ -1540,42 +1719,61 @@
           canvas.width = Math.floor(w * dpr);
           canvas.height = Math.floor(h * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          applySmartMediaSizing(reel);
+          applySmartMediaSizing(reel.id);
         }
 
         resizeCanvas();
         const ro = new ResizeObserver(resizeCanvas);
         ro.observe(parent);
         ctrl.resizeObserver = ro;
-
         canvasControllers.set(reel.id, ctrl);
-        if (ctrl.active) startCanvasLoop(reel.id);
       });
 
-      const observer = new IntersectionObserver(
+      feedObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            const reelId = entry.target.getAttribute("data-reel-id");
-            const ctrl = canvasControllers.get(reelId);
-            const mediaEl = document.getElementById(`media-${reelId}`);
-            const canvas = document.getElementById(`canvas-${reelId}`);
+            const elId = entry.target.id;
+            const sentinel = entry.target.getAttribute("data-sentinel");
+            const baseId = entry.target.getAttribute("data-reel-id");
+            const ctrl = canvasControllers.get(elId);
+            const mediaEl = document.getElementById(`media-${elId}`);
+            const canvas = document.getElementById(`canvas-${elId}`);
             const mediaHidden = !mediaEl || mediaEl.style.display === "none";
 
             if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-              state.activeReelId = reelId;
+              if (sentinel && !isWrappingScroll && !isRestoringPosition && realItems.length > 1) {
+                isWrappingScroll = true;
+                const jumpTarget = sentinel === "bottom" ? document.getElementById(realItems[0].id) : document.getElementById(realItems[realItems.length - 1].id);
+                if (jumpTarget) {
+                  container.scrollTo({ top: jumpTarget.offsetTop, behavior: "instant" });
+                }
+                setTimeout(() => { isWrappingScroll = false; }, 120);
+                return;
+              }
+
+              state.activeReelId = baseId;
+              savePosition(baseId, mediaEl && mediaEl.tagName === "VIDEO" ? mediaEl.currentTime : null);
+
               if (mediaEl && mediaEl.tagName === "VIDEO") {
                 mediaEl.muted = state.muted;
-                if (!state.pausedReels.has(reelId)) {
+                const savedTime = playbackTimes.get(baseId);
+                if (savedTime && savedTime > 0 && Math.abs(mediaEl.currentTime - savedTime) > 1.5 && Number.isFinite(mediaEl.duration) && savedTime < mediaEl.duration - 0.5) {
+                  mediaEl.currentTime = savedTime;
+                }
+                if (!state.pausedReels.has(elId)) {
                   mediaEl.play().catch(() => {});
                 }
               }
               if (ctrl && mediaHidden && !ctrl.active) {
                 if (canvas) canvas.style.display = "block";
                 ctrl.active = true;
-                startCanvasLoop(reelId);
+                startCanvasLoop(elId);
               }
             } else if (!entry.isIntersecting) {
-              if (mediaEl && mediaEl.tagName === "VIDEO") mediaEl.pause();
+              if (mediaEl && mediaEl.tagName === "VIDEO") {
+                savePosition(baseId, mediaEl.currentTime);
+                mediaEl.pause();
+              }
               if (ctrl) {
                 ctrl.active = false;
                 if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
@@ -1586,17 +1784,21 @@
         { root: container, threshold: [0.6] }
       );
 
-      items.forEach((reel) => {
-        const el = document.getElementById(reel.id);
-        if (el) observer.observe(el);
+      displayItems.forEach((item) => {
+        const el = document.getElementById(item.id);
+        if (el) feedObserver.observe(el);
       });
+
+      container.onscroll = () => {
+        updateTopButtonVisibility();
+      };
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
       initTelegramSdk();
       updateSoundIcon();
       await loadBotFeeds();
-      renderFeed();
+      renderFeed({ restoreSaved: true });
     });
   </script>
 </body>
