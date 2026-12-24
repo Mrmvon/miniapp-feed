@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,6 +18,10 @@
 
 *{box-sizing:border-box}
 
+html{
+ scroll-behavior:smooth;
+}
+
 body{
  margin:0;
  background:var(--bg);
@@ -30,91 +33,206 @@ body{
 header{
  position:sticky;
  top:0;
- z-index:10;
+ z-index:30;
  background:#08090df5;
  border-bottom:1px solid var(--border);
- padding:14px 15px;
+ padding:13px 15px;
 }
 
-.logo{font-size:22px;font-weight:900}
+.header-inner{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+
+.logo{
+ font-size:23px;
+ font-weight:900;
+}
+
 .logo span{color:var(--accent)}
 
-h1{font-size:21px;margin:15px}
-
-.subtitle{
- font-size:12px;
+.header-actions{
+ display:flex;
+ gap:17px;
+ align-items:center;
  color:var(--muted);
- margin:-8px 15px 16px;
+ font-size:20px;
 }
 
-.gallery{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px;
- padding:0 10px;
+/* ADVERTISEMENT */
+
+.ad-area{
+ padding:9px 12px;
+ background:#0d0f17;
+ border-bottom:1px solid var(--border);
+}
+
+.ad-label{
+ font-size:9px;
+ color:var(--muted);
+ text-transform:uppercase;
+ letter-spacing:1px;
+ margin-bottom:5px;
+}
+
+.ad-banner{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:48px;
+ padding:10px;
+ background:#191b27;
+ border:1px solid var(--border);
+ border-radius:7px;
+ text-decoration:none;
+ color:var(--text);
+ font-size:13px;
+ font-weight:bold;
+ text-align:center;
+}
+
+.ad-banner:active{
+ opacity:.7;
+}
+
+/* PAGE HEADING */
+
+.page-heading{
+ padding:13px 14px 7px;
+}
+
+.page-heading h1{
+ font-size:18px;
+ margin:0;
+}
+
+.page-heading p{
+ font-size:11px;
+ color:var(--muted);
+ margin:5px 0 0;
+}
+
+/* ONE PICTURE PER POST */
+
+.feed{
+ width:100%;
+ max-width:760px;
+ margin:auto;
 }
 
 .photo{
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:11px;
+ margin:0 0 18px;
+ background:var(--bg);
+ border-bottom:1px solid var(--border);
  overflow:hidden;
- min-width:0;
 }
 
 .photo-media{
  width:100%;
- aspect-ratio:9 / 16;
  background:#030407;
  display:flex;
  align-items:center;
  justify-content:center;
  overflow:hidden;
+ position:relative;
 }
 
 .photo-media img{
  display:block;
  width:100%;
- height:100%;
+ height:auto;
+ max-height:72vh;
  object-fit:contain;
  object-position:center;
 }
 
-.photo-info{padding:9px}
+/* TAGS */
+
+.photo-tags{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ padding:10px 12px 4px;
+}
+
+.photo-tag{
+ display:inline-block;
+ background:#1d1a2a;
+ border:1px solid #39304f;
+ color:#cbb7ff;
+ border-radius:20px;
+ padding:5px 10px;
+ font-size:11px;
+ text-decoration:none;
+}
+
+/* CREATOR AND CAPTION */
+
+.photo-info{
+ padding:9px 13px 5px;
+}
 
 .photo-creator{
- font-size:12px;
+ font-size:14px;
  font-weight:bold;
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
 }
 
 .photo-caption{
- font-size:11px;
- color:#c3c3cf;
- margin-top:5px;
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
+ font-size:13px;
+ color:#d1d1dc;
+ margin-top:6px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
 }
 
 .metadata{
  font-size:10px;
  color:var(--muted);
  margin-top:6px;
- line-height:1.4;
+}
+
+/* ACTIONS */
+
+.photo-actions{
+ display:flex;
+ align-items:center;
+ gap:23px;
+ padding:11px 13px 14px;
+}
+
+.action{
+ border:0;
+ background:none;
+ color:var(--text);
+ font-size:21px;
+ padding:0;
+ cursor:pointer;
+}
+
+.action span{
+ display:block;
+ font-size:10px;
+ color:var(--muted);
+ margin-top:3px;
+ text-align:center;
+}
+
+.action:active{
+ color:var(--accent);
 }
 
 .empty{
- grid-column:1/-1;
- margin:15px 0;
+ margin:15px 12px;
  padding:25px;
  border:1px dashed var(--border);
  border-radius:12px;
  text-align:center;
  color:var(--muted);
+ font-size:13px;
 }
+
+/* BOTTOM NAVIGATION */
 
 .bottom{
  position:fixed;
@@ -125,7 +243,7 @@ h1{font-size:21px;margin:15px}
  background:#11131bf7;
  border-top:1px solid var(--border);
  display:flex;
- z-index:20;
+ z-index:40;
  padding-bottom:env(safe-area-inset-bottom);
 }
 
@@ -144,13 +262,19 @@ h1{font-size:21px;margin:15px}
  margin-bottom:3px;
 }
 
-.bottom a.active{color:var(--accent)}
+.bottom a.active{
+ color:var(--accent);
+}
 
 @media(min-width:700px){
- .gallery{
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  max-width:900px;
-  margin:auto;
+ .photo{
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin:15px 12px 22px;
+ }
+
+ .photo-media img{
+  max-height:78vh;
  }
 }
 </style>
@@ -159,24 +283,73 @@ h1{font-size:21px;margin:15px}
 <body>
 
 <header>
- <div class="logo">Tok<span>Star</span></div>
+ <div class="header-inner">
+  <div class="logo">Tok<span>Star</span></div>
+
+  <div class="header-actions">
+   <span>⌕</span>
+   <span>⚙</span>
+  </div>
+ </div>
 </header>
 
-<h1>▧ Pics</h1>
-<p class="subtitle">Pictures from TokStar creators</p>
+<!-- ADVERTISEMENT LINK -->
+<section class="ad-area">
+ <div class="ad-label">Sponsored</div>
 
-<main class="gallery" id="gallery">
+ <a
+  class="ad-banner"
+  id="adLink"
+  href="#"
+  target="_blank"
+  rel="noopener noreferrer"
+ >
+  Advertisement space
+ </a>
+</section>
+
+<div class="page-heading">
+ <h1>▧ Pics</h1>
+ <p>Explore pictures from TokStar creators</p>
+</div>
+
+<main class="feed" id="gallery">
  <div class="empty">Loading pictures...</div>
 </main>
 
 <nav class="bottom">
- <a href="./index.html"><b>⌂</b>Home</a>
- <a href="./videos.html"><b>▶</b>Videos</a>
- <a class="active" href="./pics.html"><b>▧</b>Pics</a>
+ <a href="./index.html">
+  <b>⌂</b>Home
+ </a>
+
+ <a href="./videos.html">
+  <b>▶</b>Videos
+ </a>
+
+ <a class="active" href="./pics.html">
+  <b>▧</b>Pics
+ </a>
 </nav>
 
 <script>
 const API="https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
+
+/* ADVERTISEMENT SETTINGS
+   Replace the URL when your ad link is ready.
+*/
+const AD_URL="#";
+const AD_TEXT="Advertisement space";
+
+const adLink=document.getElementById("adLink");
+
+adLink.href=AD_URL;
+adLink.textContent=AD_TEXT;
+
+if(AD_URL==="#"){
+ adLink.addEventListener("click",event=>{
+  event.preventDefault();
+ });
+}
 
 function esc(value){
  return String(value??"").replace(/[&<>"']/g,char=>({
@@ -188,7 +361,8 @@ function esc(value){
  }[char]));
 }
 
-// Detect image formats
+/* DETECT MEDIA FORMAT */
+
 function getKind(post){
  const format=String(post.media_format||"").toLowerCase();
  const type=String(post.content_type||post.type||"").toLowerCase();
@@ -221,31 +395,13 @@ function getKind(post){
  return "other";
 }
 
-// Calculate aspect ratio using original dimensions
-function getAspectRatio(post){
- const width=Number(post.media_width);
- const height=Number(post.media_height);
+/* MEDIA METADATA */
 
- if(
-  Number.isFinite(width)&&
-  Number.isFinite(height)&&
-  width>0&&height>0
- ){
-  return width+" / "+height;
- }
-
- // Fallback when dimensions are unavailable
- return "9 / 16";
-}
-
-// Display media metadata
 function getMetadata(post){
  const parts=[];
 
  if(post.media_width&&post.media_height){
-  parts.push(
-   post.media_width+" × "+post.media_height+" px"
-  );
+  parts.push(post.media_width+" × "+post.media_height+" px");
  }
 
  if(post.media_size){
@@ -260,6 +416,157 @@ function getMetadata(post){
 
  return parts.join(" · ");
 }
+
+/* TAGS */
+
+function renderTags(tags){
+ if(!Array.isArray(tags))return "";
+
+ const clean=tags
+  .map(tag=>{
+   if(typeof tag==="string")return tag;
+   if(tag&&typeof tag.name==="string")return tag.name;
+   return "";
+  })
+  .filter(Boolean);
+
+ if(!clean.length)return "";
+
+ return `
+  <div class="photo-tags">
+   ${clean.map(tag=>`
+    <span class="photo-tag">#${esc(tag.replace(/^#/,""))}</span>
+   `).join("")}
+  </div>
+ `;
+}
+
+/* BUILD PHOTO */
+
+function renderPhoto(post,index){
+ const creator=
+  post.creator_display_name||
+  post.creator_username||
+  "Creator";
+
+ const metadata=getMetadata(post);
+
+ return `
+  <article class="photo" data-post-id="${esc(post.id)}">
+
+   <div class="photo-media">
+    <img
+     src="${esc(post.url)}"
+     loading="${index<2?"eager":"lazy"}"
+     decoding="async"
+     alt="${esc(post.text_content||"TokStar picture")}"
+    >
+   </div>
+
+   ${renderTags(post.tags)}
+
+   <div class="photo-info">
+
+    <div class="photo-creator">
+     ${esc(creator)}
+    </div>
+
+    ${
+     post.text_content
+      ?`<div class="photo-caption">${esc(post.text_content)}</div>`
+      :""
+    }
+
+    ${
+     metadata
+      ?`<div class="metadata">${esc(metadata)}</div>`
+      :""
+    }
+
+   </div>
+
+   <div class="photo-actions">
+
+    <button class="action" type="button" aria-label="Like">
+     ♡
+     <span>Like</span>
+    </button>
+
+    <button class="action" type="button" aria-label="Comment">
+     ◯
+     <span>Comment</span>
+    </button>
+
+    <button class="action" type="button"
+     onclick="sharePost('${esc(post.id)}')"
+     aria-label="Share">
+     ↗
+     <span>Share</span>
+    </button>
+
+    <button class="action" type="button"
+     onclick="savePost('${esc(post.id)}')"
+     aria-label="Save">
+     ♧
+     <span>Save</span>
+    </button>
+
+   </div>
+
+  </article>
+ `;
+}
+
+/* SHARE */
+
+async function sharePost(id){
+ const url=location.origin+
+  location.pathname+"#post-"+encodeURIComponent(id);
+
+ try{
+  if(navigator.share){
+   await navigator.share({
+    title:"TokStar picture",
+    url:url
+   });
+  }else if(navigator.clipboard){
+   await navigator.clipboard.writeText(url);
+   alert("Link copied.");
+  }else{
+   prompt("Copy this link:",url);
+  }
+ }catch(error){
+  if(error.name!=="AbortError"){
+   console.error(error);
+  }
+ }
+}
+
+/* SAVE */
+
+function savePost(id){
+ const key="tokstar_saved_pics_v1";
+
+ let saved=[];
+
+ try{
+  saved=JSON.parse(localStorage.getItem(key)||"[]");
+ }catch(error){
+  saved=[];
+ }
+
+ if(saved.includes(String(id))){
+  alert("This picture is already saved.");
+  return;
+ }
+
+ saved.push(String(id));
+ localStorage.setItem(key,JSON.stringify(saved));
+
+ alert("Picture saved on this device.");
+}
+
+/* LOAD PICTURES */
 
 async function load(){
  const gallery=document.getElementById("gallery");
@@ -285,7 +592,8 @@ async function load(){
    url:post.media_url||post.url||"",
    kind:getKind(post)
   })).filter(post=>
-   post.url&&post.kind==="image"
+   post.url&&
+   (post.kind==="image"||post.kind==="gif")
   );
 
   if(!pictures.length){
@@ -294,56 +602,19 @@ async function load(){
    return;
   }
 
-  gallery.innerHTML=pictures.map(post=>{
-   const creator=
-    post.creator_display_name||
-    post.creator_username||
-    "Creator";
-
-   const metadata=getMetadata(post);
-   const aspectRatio=getAspectRatio(post);
-
-   return `
-    <article class="photo">
-
-     <div class="photo-media"
-          style="aspect-ratio:${esc(aspectRatio)}">
-
-      <img
-       src="${esc(post.url)}"
-       loading="lazy"
-       decoding="async"
-       alt="${esc(post.text_content||"TokStar picture")}"
-      >
-
-     </div>
-
-     <div class="photo-info">
-
-      <div class="photo-creator">
-       ${esc(creator)}
-      </div>
-
-      ${
-       post.text_content
-        ?'<div class="photo-caption">'+
-          esc(post.text_content)+
-          '</div>'
-        :""
-      }
-
-      ${
-       metadata
-        ?'<div class="metadata">'+
-          esc(metadata)+
-          '</div>'
-        :""
-      }
-
-     </div>
-    </article>
-   `;
+  gallery.innerHTML=pictures.map((post,index)=>{
+   return renderPhoto(post,index);
   }).join("");
+
+  pictures.forEach(post=>{
+   const article=gallery.querySelector(
+    '[data-post-id="'+CSS.escape(String(post.id))+'"]'
+   );
+
+   if(article){
+    article.id="post-"+post.id;
+   }
+  });
 
  }catch(error){
   console.error(error);
