@@ -16,9 +16,7 @@
  --border:#292c39;
 }
 
-*{
- box-sizing:border-box;
-}
+*{box-sizing:border-box;}
 
 html,body{
  margin:0;
@@ -58,9 +56,7 @@ header{
  font-weight:900;
 }
 
-.logo span{
- color:var(--accent);
-}
+.logo span{color:var(--accent);}
 
 .header-actions{
  display:flex;
@@ -121,11 +117,13 @@ header{
  margin:3px 0 0;
 }
 
-/* PICTURE FEED */
+/* SINGLE PICTURE FEED */
 
 .feed{
- display:flex;
- flex-direction:column;
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ grid-auto-rows:100%;
+ grid-auto-flow:row;
  flex:1 1 0;
  min-height:0;
  height:0;
@@ -139,27 +137,26 @@ header{
  -webkit-overflow-scrolling:touch;
 }
 
-.feed::-webkit-scrollbar{
- display:none;
-}
+.feed::-webkit-scrollbar{display:none;}
 
-/* ONE COMPLETE PAGE PER PICTURE */
+/* ONE PICTURE PER SCREEN */
 
-.photo{
- width:100%;
- height:100%;
- min-height:100%;
- flex:0 0 100%;
+.feed > .photo{
  display:flex;
  flex-direction:column;
+ width:100%;
+ height:100%;
+ min-width:0;
+ min-height:0;
+ margin:0;
+ overflow:hidden;
  scroll-snap-align:start;
  scroll-snap-stop:always;
- overflow:hidden;
  background:var(--bg);
  border-bottom:1px solid var(--border);
 }
 
-/* PICTURE */
+/* IMAGE AREA */
 
 .photo-media{
  flex:1 1 auto;
@@ -257,6 +254,11 @@ header{
 /* EMPTY STATE */
 
 .empty{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ min-height:100%;
  padding:25px 15px;
  text-align:center;
  color:var(--muted);
@@ -290,9 +292,7 @@ header{
  margin-bottom:3px;
 }
 
-.bottom a.active{
- color:var(--accent);
-}
+.bottom a.active{color:var(--accent);}
 </style>
 </head>
 
@@ -308,46 +308,29 @@ header{
  </div>
 </header>
 
-<!-- ADVERTISEMENT -->
-
 <section class="ad-area">
  <div class="ad-label">Sponsored</div>
-
- <a
-  class="ad-banner"
-  id="adLink"
-  href="#"
-  target="_blank"
-  rel="noopener noreferrer"
- >
+ <a class="ad-banner" id="adLink" href="#" target="_blank" rel="noopener noreferrer">
   Advertisement space
  </a>
 </section>
-
-<!-- PAGE HEADING -->
 
 <div class="page-heading">
  <h1>▧ Pics</h1>
  <p>Swipe up for the next picture</p>
 </div>
 
-<!-- ONE PICTURE PER PAGE -->
-
 <main class="feed" id="gallery">
  <div class="empty">Loading pictures...</div>
 </main>
-
-<!-- BOTTOM NAVIGATION -->
 
 <nav class="bottom">
  <a href="./index.html">
   <b>⌂</b>Home
  </a>
-
  <a href="./videos.html">
   <b>▶</b>Videos
  </a>
-
  <a class="active" href="./pics.html">
   <b>▧</b>Pics
  </a>
@@ -362,7 +345,6 @@ const AD_URL="#";
 const AD_TEXT="Advertisement space";
 
 const adLink=document.getElementById("adLink");
-
 adLink.href=AD_URL;
 adLink.textContent=AD_TEXT;
 
@@ -384,7 +366,7 @@ function esc(value){
  }[char]));
 }
 
-/* DETECT IMAGE FORMATS */
+/* DETECT MEDIA TYPE */
 
 function getKind(post){
  const format=String(post.media_format||"").toLowerCase();
@@ -392,11 +374,7 @@ function getKind(post){
  const url=String(post.media_url||post.url||"");
  const path=url.split("?")[0].toLowerCase();
 
- if(
-  format==="gif"||
-  format==="image/gif"||
-  path.endsWith(".gif")
- ){
+ if(format==="gif"||format==="image/gif"||path.endsWith(".gif")){
   return "gif";
  }
 
@@ -430,9 +408,7 @@ function getMetadata(post){
  const parts=[];
 
  if(post.media_width&&post.media_height){
-  parts.push(
-   post.media_width+" × "+post.media_height+" px"
-  );
+  parts.push(post.media_width+" × "+post.media_height+" px");
  }
 
  if(post.media_size){
@@ -451,30 +427,20 @@ function getMetadata(post){
 /* TAGS */
 
 function renderTags(tags){
- if(!Array.isArray(tags)){
-  return "";
- }
+ if(!Array.isArray(tags))return "";
 
  const clean=tags.map(tag=>{
   if(typeof tag==="string")return tag;
-
-  if(tag&&typeof tag.name==="string"){
-   return tag.name;
-  }
-
+  if(tag&&typeof tag.name==="string")return tag.name;
   return "";
  }).filter(Boolean);
 
- if(!clean.length){
-  return "";
- }
+ if(!clean.length)return "";
 
  return `
   <div class="photo-tags">
    ${clean.map(tag=>`
-    <span class="photo-tag">
-     #${esc(tag.replace(/^#/,""))}
-    </span>
+    <span class="photo-tag">#${esc(tag.replace(/^#/,""))}</span>
    `).join("")}
   </div>
  `;
@@ -491,29 +457,21 @@ function renderPhoto(post,index){
  const metadata=getMetadata(post);
 
  return `
-  <article
-   class="photo"
-   id="post-${esc(post.id)}"
-  >
+  <article class="photo" id="post-${esc(post.id)}">
 
    <div class="photo-media">
-
     <img
      src="${esc(post.url)}"
      loading="${index<2?"eager":"lazy"}"
      decoding="async"
      alt="${esc(post.text_content||"TokStar picture")}"
     >
-
    </div>
 
    ${renderTags(post.tags)}
 
    <div class="photo-info">
-
-    <div class="photo-creator">
-     ${esc(creator)}
-    </div>
+    <div class="photo-creator">${esc(creator)}</div>
 
     ${
      post.text_content
@@ -526,49 +484,28 @@ function renderPhoto(post,index){
       ?`<div class="metadata">${esc(metadata)}</div>`
       :""
     }
-
    </div>
 
    <div class="photo-actions">
-
-    <button
-     class="action"
-     type="button"
-     aria-label="Like"
-    >
+    <button class="action" type="button" aria-label="Like">
      ♡
      <span>Like</span>
     </button>
 
-    <button
-     class="action"
-     type="button"
-     aria-label="Comment"
-    >
+    <button class="action" type="button" aria-label="Comment">
      ◯
      <span>Comment</span>
     </button>
 
-    <button
-     class="action"
-     type="button"
-     data-action="share"
-     data-id="${esc(post.id)}"
-    >
+    <button class="action" type="button" data-action="share" data-id="${esc(post.id)}">
      ↗
      <span>Share</span>
     </button>
 
-    <button
-     class="action"
-     type="button"
-     data-action="save"
-     data-id="${esc(post.id)}"
-    >
+    <button class="action" type="button" data-action="save" data-id="${esc(post.id)}">
      ♧
      <span>Save</span>
     </button>
-
    </div>
 
   </article>
@@ -595,9 +532,7 @@ async function sharePost(id){
    prompt("Copy this link:",url);
   }
  }catch(error){
-  if(error.name!=="AbortError"){
-   console.error(error);
-  }
+  if(error.name!=="AbortError")console.error(error);
  }
 }
 
@@ -620,11 +555,7 @@ function savePost(id){
 
  saved.push(String(id));
 
- localStorage.setItem(
-  key,
-  JSON.stringify(saved)
- );
-
+ localStorage.setItem(key,JSON.stringify(saved));
  alert("Picture saved on this device.");
 }
 
@@ -632,18 +563,12 @@ function savePost(id){
 
 document.getElementById("gallery").addEventListener("click",event=>{
  const button=event.target.closest("[data-action]");
-
  if(!button)return;
 
  const id=button.dataset.id;
 
- if(button.dataset.action==="share"){
-  sharePost(id);
- }
-
- if(button.dataset.action==="save"){
-  savePost(id);
- }
+ if(button.dataset.action==="share")sharePost(id);
+ if(button.dataset.action==="save")savePost(id);
 });
 
 /* LOAD PICTURES */
@@ -677,8 +602,7 @@ async function load(){
   );
 
   if(!pictures.length){
-   gallery.innerHTML=
-    '<div class="empty">No pictures published yet.</div>';
+   gallery.innerHTML='<div class="empty">No pictures published yet.</div>';
    return;
   }
 
@@ -689,15 +613,12 @@ async function load(){
   /* OPEN SHARED PICTURE */
 
   if(location.hash.startsWith("#post-")){
-   const id=decodeURIComponent(
-    location.hash.slice(1)
-   );
-
+   const id=decodeURIComponent(location.hash.slice(1));
    const target=document.getElementById(id);
 
    if(target){
     requestAnimationFrame(()=>{
-     gallery.scrollTop=target.offsetTop;
+     target.scrollIntoView({block:"start"});
     });
    }
   }
