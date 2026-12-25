@@ -111,36 +111,44 @@ header{
  margin:3px 0 0;
 }
 
-/* CONTROLLED VIDEO FEED */
+/* SCROLLABLE FEED */
 
 .feed{
  position:relative;
+ display:flex;
+ flex-direction:column;
  flex:1 1 0;
  min-height:0;
  width:100%;
- overflow:hidden;
+ overflow-x:hidden;
+ overflow-y:auto;
  background:#030407;
+ scroll-snap-type:y mandatory;
+ scroll-snap-stop:always;
+ overscroll-behavior-y:contain;
+ scrollbar-width:none;
+ -webkit-overflow-scrolling:touch;
  touch-action:pan-x;
 }
 
-.track{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- transform:translate3d(0,0,0);
- transition:transform .28s ease-out;
- will-change:transform;
+.feed::-webkit-scrollbar{
+ display:none;
 }
 
+/* ONE POST = ONE FEED SCREEN */
+
 .post{
- position:absolute;
- left:0;
- top:0;
+ position:relative;
+ display:block;
+ flex:0 0 100%;
  width:100%;
  height:100%;
+ min-height:100%;
  overflow:hidden;
+ scroll-snap-align:start;
+ scroll-snap-stop:always;
  background:#030407;
+ border-bottom:1px solid var(--border);
 }
 
 .post-media{
@@ -302,7 +310,9 @@ header{
  text-align:center;
 }
 
-.action:active{transform:scale(.9);}
+.action:active{
+ transform:scale(.9);
+}
 
 .empty{
  position:absolute;
@@ -341,7 +351,9 @@ header{
  margin-bottom:3px;
 }
 
-.bottom a.active{color:var(--accent);}
+.bottom a.active{
+ color:var(--accent);
+}
 </style>
 </head>
 
@@ -423,7 +435,8 @@ function getKind(post){
 
  if(
   type.includes("image")||
-  ["jpg","jpeg","png","gif","webp","avif","heic","heif","bmp","tif","tiff"].includes(format)
+  ["jpg","jpeg","png","gif","webp","avif","heic","heif","bmp","tif","tiff"].includes(format)||
+  /\.(jpg|jpeg|png|gif|webp|avif|heic|heif|bmp|tif|tiff)$/i.test(path)
  ){
   return "image";
  }
@@ -511,22 +524,18 @@ function savePost(id){
  alert("Video saved on this device.");
 }
 
-/* CONTROLLED FEED */
-
-let currentIndex=0;
-let posts=[];
-let startX=0;
-let startY=0;
-let startTime=0;
-let tracking=false;
-let moving=false;
-let wheelTimer=null;
+/* FEED NAVIGATION */
 
 const feed=document.getElementById("feed");
 
-function getActivePost(){
- return posts[currentIndex]||null;
-}
+let posts=[];
+let currentIndex=0;
+let touchStartX=0;
+let touchStartY=0;
+let touchStartTime=0;
+let tracking=false;
+let moving=false;
+let moveTimer=null;
 
 function updatePlayback(){
  posts.forEach((post,index)=>{
@@ -535,6 +544,7 @@ function updatePlayback(){
 
   if(index===currentIndex){
    video.muted=true;
+
    video.play().then(()=>{
     post.classList.remove("paused");
    }).catch(()=>{
@@ -546,8 +556,14 @@ function updatePlayback(){
  });
 }
 
+function finishMovement(){
+ moving=false;
+ clearTimeout(moveTimer);
+ updatePlayback();
+}
+
 function goToPost(index){
- if(!posts.length||moving)return;
+ if(moving||!posts.length)return;
 
  index=Math.max(0,Math.min(index,posts.length-1));
 
@@ -556,78 +572,103 @@ function goToPost(index){
  moving=true;
  currentIndex=index;
 
- const track=document.getElementById("track");
- track.style.transform=`translate3d(0,${-currentIndex*100}%,0)`;
+ const destination=currentIndex*feed.clientHeight;
+
+ feed.scrollTo({
+  top:destination,
+  behavior:"smooth"
+ });
 
  updatePlayback();
 
- setTimeout(()=>{
-  moving=false;
- },320);
+ /* Release the swipe lock after the scroll transition */
+ clearTimeout(moveTimer);
+ moveTimer=setTimeout(()=>{
+  feed.scrollTop=destination;
+  finishMovement();
+ },450);
 
- history.replaceState(null,"",
-  location.pathname+(location.search||"")+"#post-"+encodeURIComponent(posts[index].id.replace("post-",""))
+ history.replaceState(
+  null,
+  "",
+  location.pathname+
+  location.search+
+  "#post-"+encodeURIComponent(
+   posts[currentIndex].id.replace("post-","")
+  )
  );
 }
 
-function setupSwipe(){
- feed.addEventListener("touchstart",event=>{
-  if(event.touches.length!==1||moving)return;
+/* PREVENT MOMENTUM AND MULTIPLE SWIPES */
 
-  tracking=true;
-  startX=event.touches[0].clientX;
-  startY=event.touches[0].clientY;
-  startTime=Date.now();
- },{passive:true});
+feed.addEventListener("touchstart",event=>{
+ if(event.touches.length!==1||moving)return;
 
- feed.addEventListener("touchend",event=>{
-  if(!tracking)return;
-  tracking=false;
+ tracking=true;
+ touchStartX=event.touches[0].clientX;
+ touchStartY=event.touches[0].clientY;
+ touchStartTime=Date.now();
+},{passive:true});
 
-  if(!event.changedTouches.length)return;
+feed.addEventListener("touchmove",event=>{
+ if(!tracking)return;
 
-  const dx=event.changedTouches[0].clientX-startX;
-  const dy=event.changedTouches[0].clientY-startY;
-  const elapsed=Date.now()-startTime;
+ const dx=event.touches[0].clientX-touchStartX;
+ const dy=event.touches[0].clientY-touchStartY;
 
-  if(Math.abs(dy)<45)return;
-  if(Math.abs(dy)<Math.abs(dx)*1.2)return;
-  if(elapsed>1200&&Math.abs(dy)<100)return;
-
-  goToPost(currentIndex+(dy<0?1:-1));
- },{passive:true});
-
- feed.addEventListener("touchcancel",()=>{
-  tracking=false;
- },{passive:true});
-
- feed.addEventListener("wheel",event=>{
+ if(Math.abs(dy)>Math.abs(dx)){
   event.preventDefault();
+ }
+},{passive:false});
 
-  if(moving||Math.abs(event.deltaY)<20)return;
+feed.addEventListener("touchend",event=>{
+ if(!tracking)return;
+ tracking=false;
 
-  if(wheelTimer)return;
+ if(moving||!event.changedTouches.length)return;
 
-  goToPost(currentIndex+(event.deltaY>0?1:-1));
+ const dx=event.changedTouches[0].clientX-touchStartX;
+ const dy=event.changedTouches[0].clientY-touchStartY;
+ const elapsed=Date.now()-touchStartTime;
 
-  wheelTimer=setTimeout(()=>{
-   wheelTimer=null;
-  },400);
- },{passive:false});
+ if(Math.abs(dy)<50)return;
+ if(Math.abs(dy)<Math.abs(dx)*1.25)return;
+ if(elapsed>1500&&Math.abs(dy)<100)return;
 
- window.addEventListener("resize",()=>{
-  const track=document.getElementById("track");
-  if(track){
-   track.style.transition="none";
-   track.style.transform=`translate3d(0,${-currentIndex*100}%,0)`;
-   requestAnimationFrame(()=>{
-    track.style.transition="transform .28s ease-out";
-   });
-  }
- });
-}
+ goToPost(currentIndex+(dy<0?1:-1));
+},{passive:true});
 
-/* MEDIA AND BUTTON EVENTS */
+feed.addEventListener("touchcancel",()=>{
+ tracking=false;
+},{passive:true});
+
+/* MOUSE WHEEL */
+
+let wheelLocked=false;
+
+feed.addEventListener("wheel",event=>{
+ event.preventDefault();
+
+ if(wheelLocked||moving||Math.abs(event.deltaY)<20)return;
+
+ wheelLocked=true;
+
+ goToPost(currentIndex+(event.deltaY>0?1:-1));
+
+ setTimeout(()=>{
+  wheelLocked=false;
+ },500);
+},{passive:false});
+
+/* KEEP THE CURRENT POST POSITION AFTER RESIZE */
+
+window.addEventListener("resize",()=>{
+ if(!posts.length)return;
+
+ feed.scrollTop=currentIndex*feed.clientHeight;
+});
+
+/* ACTION BUTTONS */
 
 feed.addEventListener("click",event=>{
  const button=event.target.closest("[data-action]");
@@ -643,10 +684,10 @@ feed.addEventListener("click",event=>{
 
  const post=event.target.closest(".post");
 
- if(post){
+ if(post&&posts[currentIndex]===post){
   const video=post.querySelector("video");
 
-  if(video&&posts[currentIndex]===post){
+  if(video){
    if(video.paused){
     video.play().catch(()=>{});
    }else{
@@ -655,6 +696,8 @@ feed.addEventListener("click",event=>{
   }
  }
 });
+
+/* VIDEO EVENTS */
 
 function activateVideoEvents(){
  posts.forEach(post=>{
@@ -678,7 +721,7 @@ function activateVideoEvents(){
 
   video.addEventListener("error",()=>{
    post.classList.add("error");
-   console.error("Video could not play:",video.currentSrc,video.error);
+   console.error("Video error:",video.currentSrc,video.error);
   });
 
   video.addEventListener("loadeddata",()=>{
@@ -687,111 +730,142 @@ function activateVideoEvents(){
  });
 }
 
-/* LOAD VIDEOS AND GIFS */
+/* LOAD POSTS */
 
 async function load(){
  try{
-  const response=await fetch(API+"?refresh="+Date.now(),{
-   cache:"no-store"
-  });
+  const response=await fetch(
+   API+"?refresh="+Date.now(),
+   {cache:"no-store"}
+  );
 
-  if(!response.ok)throw Error("API error "+response.status);
+  if(!response.ok){
+   throw Error("API error "+response.status);
+  }
 
   const data=await response.json();
-  const allPosts=Array.isArray(data)?data:(data.posts||[]);
+
+  const allPosts=Array.isArray(data)
+   ?data
+   :(data.posts||[]);
 
   const mediaPosts=allPosts.map(post=>({
    ...post,
    url:post.media_url||post.url||"",
    kind:getKind(post)
   })).filter(post=>
-   post.url&&(post.kind==="video"||post.kind==="gif")
+   post.url&&
+   (post.kind==="video"||post.kind==="gif")
   );
 
   if(!mediaPosts.length){
-   feed.innerHTML='<div class="empty">No videos or GIFs have been published yet.</div>';
+   feed.innerHTML=
+    '<div class="empty">No videos or GIFs have been published yet.</div>';
    return;
   }
 
-  feed.innerHTML='<div class="track" id="track"></div>';
+  feed.innerHTML="";
 
-  const track=document.getElementById("track");
-
-  track.innerHTML=mediaPosts.map((post,index)=>{
+  mediaPosts.forEach((post,index)=>{
    const isGif=post.kind==="gif";
    const creator=post.creator_display_name||post.creator_username||"Creator";
    const handle=post.creator_username?"@"+post.creator_username:creator;
    const metadata=getMetadata(post);
 
+   const article=document.createElement("article");
+   article.className="post";
+   article.id="post-"+post.id;
+
    const media=isGif
     ?`<img src="${esc(post.url)}" alt="Animated GIF" loading="${index<2?"eager":"lazy"}">`
     :`<video src="${esc(post.url)}" muted loop playsinline autoplay preload="${index===0?"auto":"metadata"}"></video>`;
 
-   return `
-    <article class="post" id="post-${esc(post.id)}"
-     style="transform:translate3d(0,${index*100}%,0)">
-
-     <div class="post-media">
-      ${media}
-      ${!isGif?'<div class="play-indicator">▶</div>':""}
-      <div class="media-error">This video could not be played. The format may not be supported by your browser.</div>
+   article.innerHTML=`
+    <div class="post-media">
+     ${media}
+     ${!isGif?'<div class="play-indicator">▶</div>':""}
+     <div class="media-error">
+      This video could not be played. The format may not be supported by your browser.
      </div>
+    </div>
 
-     <div class="info">
-      <span class="kind">${isGif?"GIF":"VIDEO"}</span>
+    <div class="info">
+     <span class="kind">${isGif?"GIF":"VIDEO"}</span>
 
-      <div class="creator">${esc(handle)} · ${esc(creator)}</div>
+     <div class="creator">${esc(handle)} · ${esc(creator)}</div>
 
-      ${post.text_content?`<div class="caption">${esc(post.text_content)}</div>`:""}
+     ${post.text_content
+      ?`<div class="caption">${esc(post.text_content)}</div>`
+      :""
+     }
 
-      ${renderTags(post.tags)}
+     ${renderTags(post.tags)}
 
-      ${metadata?`<div class="metadata">${esc(metadata)}</div>`:""}
+     ${metadata
+      ?`<div class="metadata">${esc(metadata)}</div>`
+      :""
+     }
 
-      <div class="sound-label">
-       ${isGif?"Animated GIF":"♫ Original Sound · Muted"}
-      </div>
+     <div class="sound-label">
+      ${isGif?"Animated GIF":"♫ Original Sound · Muted"}
      </div>
+    </div>
 
-     <div class="post-actions">
-      <button class="action" type="button" aria-label="Like">
-       ♡<span>Like</span>
-      </button>
+    <div class="post-actions">
+     <button class="action" type="button" aria-label="Like">
+      ♡<span>Like</span>
+     </button>
 
-      <button class="action" type="button" aria-label="Comment">
-       ◯<span>Comment</span>
-      </button>
+     <button class="action" type="button" aria-label="Comment">
+      ◯<span>Comment</span>
+     </button>
 
-      <button class="action" type="button" data-action="share" data-id="${esc(post.id)}">
-       ↗<span>Share</span>
-      </button>
+     <button class="action" type="button" data-action="share" data-id="${esc(post.id)}">
+      ↗<span>Share</span>
+     </button>
 
-      <button class="action" type="button" data-action="save" data-id="${esc(post.id)}">
-       ♧<span>Save</span>
-      </button>
-     </div>
-    </article>
+     <button class="action" type="button" data-action="save" data-id="${esc(post.id)}">
+      ♧<span>Save</span>
+     </button>
+    </div>
    `;
-  }).join("");
 
-  posts=[...track.querySelectorAll(".post")];
+   feed.appendChild(article);
+  });
 
-  /* Start at the first post, or open a shared post */
+  posts=[...feed.querySelectorAll(".post")];
+
+  /* Open a shared post if its ID exists */
   if(location.hash.startsWith("#post-")){
    const wanted=decodeURIComponent(location.hash.slice(1));
    const found=posts.findIndex(post=>post.id===wanted);
+
    if(found>=0)currentIndex=found;
   }
 
-  track.style.transform=`translate3d(0,${-currentIndex*100}%,0)`;
+  /* Set exact post height after feed layout */
+  function sizePosts(){
+   const height=feed.clientHeight;
 
-  setupSwipe();
+   posts.forEach(post=>{
+    post.style.height=height+"px";
+    post.style.flexBasis=height+"px";
+    post.style.minHeight=height+"px";
+   });
+
+   feed.scrollTop=currentIndex*height;
+  }
+
+  sizePosts();
+
   activateVideoEvents();
   updatePlayback();
 
  }catch(error){
   console.error(error);
-  feed.innerHTML='<div class="empty">Could not load videos. Check your connection and refresh.</div>';
+
+  feed.innerHTML=
+   '<div class="empty">Could not load videos. Check your connection and refresh.</div>';
  }
 }
 
