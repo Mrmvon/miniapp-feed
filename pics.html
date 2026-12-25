@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,25 +19,30 @@
 
 *{box-sizing:border-box}
 
-html{
- scroll-behavior:smooth;
-}
-
-body{
+html,body{
  margin:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
  background:var(--bg);
  color:var(--text);
  font-family:Arial,sans-serif;
- padding-bottom:75px;
 }
 
+body{
+ height:100dvh;
+ display:flex;
+ flex-direction:column;
+}
+
+/* HEADER */
+
 header{
- position:sticky;
- top:0;
- z-index:30;
+ flex:none;
  background:#08090df5;
  border-bottom:1px solid var(--border);
- padding:13px 15px;
+ padding:12px 15px;
+ z-index:10;
 }
 
 .header-inner{
@@ -54,16 +60,16 @@ header{
 
 .header-actions{
  display:flex;
- gap:17px;
- align-items:center;
+ gap:18px;
  color:var(--muted);
- font-size:20px;
+ font-size:21px;
 }
 
 /* ADVERTISEMENT */
 
 .ad-area{
- padding:9px 12px;
+ flex:none;
+ padding:7px 11px;
  background:#0d0f17;
  border-bottom:1px solid var(--border);
 }
@@ -73,87 +79,106 @@ header{
  color:var(--muted);
  text-transform:uppercase;
  letter-spacing:1px;
- margin-bottom:5px;
+ margin-bottom:4px;
 }
 
 .ad-banner{
  display:flex;
  align-items:center;
  justify-content:center;
- min-height:48px;
- padding:10px;
+ min-height:39px;
+ padding:8px;
  background:#191b27;
  border:1px solid var(--border);
- border-radius:7px;
+ border-radius:6px;
  text-decoration:none;
  color:var(--text);
- font-size:13px;
+ font-size:12px;
  font-weight:bold;
  text-align:center;
 }
 
-.ad-banner:active{
- opacity:.7;
-}
-
-/* PAGE HEADING */
+/* PAGE TITLE */
 
 .page-heading{
- padding:13px 14px 7px;
+ flex:none;
+ padding:9px 13px;
+ border-bottom:1px solid var(--border);
 }
 
 .page-heading h1{
- font-size:18px;
+ font-size:16px;
  margin:0;
 }
 
 .page-heading p{
- font-size:11px;
+ font-size:10px;
  color:var(--muted);
- margin:5px 0 0;
+ margin:3px 0 0;
 }
 
-/* ONE PICTURE PER POST */
+/* FULL-SCREEN PICTURE FEED */
 
 .feed{
+ flex:1;
+ min-height:0;
  width:100%;
- max-width:760px;
- margin:auto;
+ overflow-y:auto;
+ overflow-x:hidden;
+ scroll-snap-type:y mandatory;
+ overscroll-behavior-y:contain;
+ scrollbar-width:none;
 }
+
+.feed::-webkit-scrollbar{
+ display:none;
+}
+
+/* EACH POST IS ONE COMPLETE PAGE */
 
 .photo{
- margin:0 0 18px;
+ width:100%;
+ height:100%;
+ min-height:100%;
+ display:flex;
+ flex-direction:column;
+ scroll-snap-align:start;
+ scroll-snap-stop:always;
+ overflow:hidden;
  background:var(--bg);
  border-bottom:1px solid var(--border);
- overflow:hidden;
 }
 
+/* PICTURE AREA */
+
 .photo-media{
+ flex:1 1 auto;
+ min-height:0;
  width:100%;
- background:#030407;
  display:flex;
  align-items:center;
  justify-content:center;
  overflow:hidden;
- position:relative;
+ background:#030407;
 }
 
 .photo-media img{
  display:block;
  width:100%;
- height:auto;
- max-height:72vh;
+ height:100%;
  object-fit:contain;
  object-position:center;
 }
 
-/* TAGS */
+/* TAGS AT THE BOTTOM OF THE PICTURE */
 
 .photo-tags{
+ flex:none;
  display:flex;
  flex-wrap:wrap;
- gap:7px;
- padding:10px 12px 4px;
+ gap:6px;
+ padding:8px 11px 5px;
+ background:var(--bg);
 }
 
 .photo-tag{
@@ -162,43 +187,44 @@ header{
  border:1px solid #39304f;
  color:#cbb7ff;
  border-radius:20px;
- padding:5px 10px;
- font-size:11px;
- text-decoration:none;
+ padding:5px 9px;
+ font-size:10px;
 }
 
 /* CREATOR AND CAPTION */
 
 .photo-info{
- padding:9px 13px 5px;
+ flex:none;
+ padding:7px 12px 3px;
 }
 
 .photo-creator{
- font-size:14px;
+ font-size:13px;
  font-weight:bold;
 }
 
 .photo-caption{
- font-size:13px;
+ font-size:12px;
  color:#d1d1dc;
- margin-top:6px;
- line-height:1.5;
+ margin-top:5px;
+ line-height:1.4;
  overflow-wrap:anywhere;
 }
 
 .metadata{
- font-size:10px;
+ font-size:9px;
  color:var(--muted);
- margin-top:6px;
+ margin-top:4px;
 }
 
-/* ACTIONS */
+/* ACTION BUTTONS */
 
 .photo-actions{
+ flex:none;
  display:flex;
  align-items:center;
- gap:23px;
- padding:11px 13px 14px;
+ gap:25px;
+ padding:9px 13px 11px;
 }
 
 .action{
@@ -212,21 +238,16 @@ header{
 
 .action span{
  display:block;
- font-size:10px;
+ font-size:9px;
  color:var(--muted);
- margin-top:3px;
+ margin-top:2px;
  text-align:center;
 }
 
-.action:active{
- color:var(--accent);
-}
+/* EMPTY / ERROR */
 
 .empty{
- margin:15px 12px;
- padding:25px;
- border:1px dashed var(--border);
- border-radius:12px;
+ padding:25px 15px;
  text-align:center;
  color:var(--muted);
  font-size:13px;
@@ -235,16 +256,13 @@ header{
 /* BOTTOM NAVIGATION */
 
 .bottom{
- position:fixed;
- bottom:0;
- left:0;
- right:0;
+ flex:none;
  height:65px;
+ padding-bottom:env(safe-area-inset-bottom);
  background:#11131bf7;
  border-top:1px solid var(--border);
  display:flex;
- z-index:40;
- padding-bottom:env(safe-area-inset-bottom);
+ z-index:20;
 }
 
 .bottom a{
@@ -253,7 +271,7 @@ header{
  text-decoration:none;
  color:var(--muted);
  font-size:11px;
- padding:9px 2px;
+ padding:8px 2px;
 }
 
 .bottom b{
@@ -265,18 +283,6 @@ header{
 .bottom a.active{
  color:var(--accent);
 }
-
-@media(min-width:700px){
- .photo{
-  border:1px solid var(--border);
-  border-radius:10px;
-  margin:15px 12px 22px;
- }
-
- .photo-media img{
-  max-height:78vh;
- }
-}
 </style>
 </head>
 
@@ -285,7 +291,6 @@ header{
 <header>
  <div class="header-inner">
   <div class="logo">Tok<span>Star</span></div>
-
   <div class="header-actions">
    <span>⌕</span>
    <span>⚙</span>
@@ -293,10 +298,9 @@ header{
  </div>
 </header>
 
-<!-- ADVERTISEMENT LINK -->
+<!-- ADVERTISEMENT -->
 <section class="ad-area">
  <div class="ad-label">Sponsored</div>
-
  <a
   class="ad-banner"
   id="adLink"
@@ -310,9 +314,10 @@ header{
 
 <div class="page-heading">
  <h1>▧ Pics</h1>
- <p>Explore pictures from TokStar creators</p>
+ <p>Swipe up for the next picture</p>
 </div>
 
+<!-- ONE PICTURE PER SCREEN -->
 <main class="feed" id="gallery">
  <div class="empty">Loading pictures...</div>
 </main>
@@ -321,11 +326,9 @@ header{
  <a href="./index.html">
   <b>⌂</b>Home
  </a>
-
  <a href="./videos.html">
   <b>▶</b>Videos
  </a>
-
  <a class="active" href="./pics.html">
   <b>▧</b>Pics
  </a>
@@ -334,14 +337,11 @@ header{
 <script>
 const API="https://tokstar-bot.emailmfoniso.workers.dev/api/posts";
 
-/* ADVERTISEMENT SETTINGS
-   Replace the URL when your ad link is ready.
-*/
+/* REPLACE WITH YOUR ADVERTISEMENT LINK */
 const AD_URL="#";
 const AD_TEXT="Advertisement space";
 
 const adLink=document.getElementById("adLink");
-
 adLink.href=AD_URL;
 adLink.textContent=AD_TEXT;
 
@@ -361,7 +361,7 @@ function esc(value){
  }[char]));
 }
 
-/* DETECT MEDIA FORMAT */
+/* DETECT IMAGE FORMATS */
 
 function getKind(post){
  const format=String(post.media_format||"").toLowerCase();
@@ -395,7 +395,7 @@ function getKind(post){
  return "other";
 }
 
-/* MEDIA METADATA */
+/* METADATA */
 
 function getMetadata(post){
  const parts=[];
@@ -406,7 +406,6 @@ function getMetadata(post){
 
  if(post.media_size){
   const size=Number(post.media_size);
-
   parts.push(
    size>=1048576
     ?(size/1048576).toFixed(1)+" MB"
@@ -422,13 +421,11 @@ function getMetadata(post){
 function renderTags(tags){
  if(!Array.isArray(tags))return "";
 
- const clean=tags
-  .map(tag=>{
-   if(typeof tag==="string")return tag;
-   if(tag&&typeof tag.name==="string")return tag.name;
-   return "";
-  })
-  .filter(Boolean);
+ const clean=tags.map(tag=>{
+  if(typeof tag==="string")return tag;
+  if(tag&&typeof tag.name==="string")return tag.name;
+  return "";
+ }).filter(Boolean);
 
  if(!clean.length)return "";
 
@@ -441,7 +438,7 @@ function renderTags(tags){
  `;
 }
 
-/* BUILD PHOTO */
+/* BUILD ONE FULL-SCREEN PAGE */
 
 function renderPhoto(post,index){
  const creator=
@@ -452,7 +449,7 @@ function renderPhoto(post,index){
  const metadata=getMetadata(post);
 
  return `
-  <article class="photo" data-post-id="${esc(post.id)}">
+  <article class="photo" id="post-${esc(post.id)}">
 
    <div class="photo-media">
     <img
@@ -466,7 +463,6 @@ function renderPhoto(post,index){
    ${renderTags(post.tags)}
 
    <div class="photo-info">
-
     <div class="photo-creator">
      ${esc(creator)}
     </div>
@@ -482,7 +478,6 @@ function renderPhoto(post,index){
       ?`<div class="metadata">${esc(metadata)}</div>`
       :""
     }
-
    </div>
 
    <div class="photo-actions">
@@ -498,15 +493,13 @@ function renderPhoto(post,index){
     </button>
 
     <button class="action" type="button"
-     onclick="sharePost('${esc(post.id)}')"
-     aria-label="Share">
+     data-action="share" data-id="${esc(post.id)}">
      ↗
      <span>Share</span>
     </button>
 
     <button class="action" type="button"
-     onclick="savePost('${esc(post.id)}')"
-     aria-label="Save">
+     data-action="save" data-id="${esc(post.id)}">
      ♧
      <span>Save</span>
     </button>
@@ -536,9 +529,7 @@ async function sharePost(id){
    prompt("Copy this link:",url);
   }
  }catch(error){
-  if(error.name!=="AbortError"){
-   console.error(error);
-  }
+  if(error.name!=="AbortError")console.error(error);
  }
 }
 
@@ -546,7 +537,6 @@ async function sharePost(id){
 
 function savePost(id){
  const key="tokstar_saved_pics_v1";
-
  let saved=[];
 
  try{
@@ -556,15 +546,31 @@ function savePost(id){
  }
 
  if(saved.includes(String(id))){
-  alert("This picture is already saved.");
+  alert("Picture already saved.");
   return;
  }
 
  saved.push(String(id));
  localStorage.setItem(key,JSON.stringify(saved));
-
  alert("Picture saved on this device.");
 }
+
+/* ACTION HANDLER */
+
+document.getElementById("gallery").addEventListener("click",event=>{
+ const button=event.target.closest("[data-action]");
+ if(!button)return;
+
+ const id=button.dataset.id;
+
+ if(button.dataset.action==="share"){
+  sharePost(id);
+ }
+
+ if(button.dataset.action==="save"){
+  savePost(id);
+ }
+});
 
 /* LOAD PICTURES */
 
@@ -598,23 +604,24 @@ async function load(){
 
   if(!pictures.length){
    gallery.innerHTML=
-    '<div class="empty">No pictures have been published yet.</div>';
+    '<div class="empty">No pictures published yet.</div>';
    return;
   }
 
-  gallery.innerHTML=pictures.map((post,index)=>{
-   return renderPhoto(post,index);
-  }).join("");
+  gallery.innerHTML=pictures.map((post,index)=>
+   renderPhoto(post,index)
+  ).join("");
 
-  pictures.forEach(post=>{
-   const article=gallery.querySelector(
-    '[data-post-id="'+CSS.escape(String(post.id))+'"]'
+  /* OPEN A SHARED PICTURE WHEN LINK HAS AN ID */
+  if(location.hash.startsWith("#post-")){
+   const target=document.getElementById(
+    decodeURIComponent(location.hash.slice(1))
    );
 
-   if(article){
-    article.id="post-"+post.id;
+   if(target){
+    target.scrollIntoView();
    }
-  });
+  }
 
  }catch(error){
   console.error(error);
