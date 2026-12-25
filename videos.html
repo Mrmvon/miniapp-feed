@@ -111,8 +111,6 @@ header{
  margin:3px 0 0;
 }
 
-/* SCROLLABLE FEED */
-
 .feed{
  position:relative;
  display:flex;
@@ -131,11 +129,7 @@ header{
  touch-action:pan-x;
 }
 
-.feed::-webkit-scrollbar{
- display:none;
-}
-
-/* ONE POST = ONE FEED SCREEN */
+.feed::-webkit-scrollbar{display:none;}
 
 .post{
  position:relative;
@@ -149,6 +143,7 @@ header{
  scroll-snap-stop:always;
  background:#030407;
  border-bottom:1px solid var(--border);
+ contain:layout paint;
 }
 
 .post-media{
@@ -191,9 +186,7 @@ header{
  transition:opacity .2s;
 }
 
-.post.paused .play-indicator{
- opacity:1;
-}
+.post.paused .play-indicator{opacity:1;}
 
 .media-error{
  position:absolute;
@@ -210,9 +203,7 @@ header{
  display:none;
 }
 
-.post.error .media-error{
- display:block;
-}
+.post.error .media-error{display:block;}
 
 .info{
  position:absolute;
@@ -220,11 +211,7 @@ header{
  right:65px;
  bottom:0;
  padding:65px 12px 19px;
- background:linear-gradient(
-  transparent,
-  #0005 35%,
-  #000d
- );
+ background:linear-gradient(transparent,#0005 35%,#000d);
  pointer-events:none;
 }
 
@@ -310,9 +297,7 @@ header{
  text-align:center;
 }
 
-.action:active{
- transform:scale(.9);
-}
+.action:active{transform:scale(.9);}
 
 .empty{
  position:absolute;
@@ -351,9 +336,7 @@ header{
  margin-bottom:3px;
 }
 
-.bottom a.active{
- color:var(--accent);
-}
+.bottom a.active{color:var(--accent);}
 </style>
 </head>
 
@@ -524,7 +507,7 @@ function savePost(id){
  alert("Video saved on this device.");
 }
 
-/* FEED NAVIGATION */
+/* FEED */
 
 const feed=document.getElementById("feed");
 
@@ -537,7 +520,60 @@ let tracking=false;
 let moving=false;
 let moveTimer=null;
 
+function releaseMedia(post){
+ const video=post.querySelector("video");
+ const image=post.querySelector("img");
+
+ if(video){
+  video.pause();
+
+  if(video.dataset.loaded==="yes"){
+   video.removeAttribute("src");
+   video.dataset.loaded="no";
+   video.load();
+  }
+ }
+
+ if(image&&image.dataset.loaded==="yes"){
+  image.removeAttribute("src");
+  image.dataset.loaded="no";
+ }
+}
+
+/* Only load the current post and the next post */
+
+function prepareMedia(index){
+ posts.forEach((post,i)=>{
+  const video=post.querySelector("video");
+  const image=post.querySelector("img");
+
+  if(i!==index&&i!==index+1){
+   releaseMedia(post);
+   return;
+  }
+
+  if(video){
+   video.muted=true;
+   video.loop=true;
+   video.playsInline=true;
+
+   if(video.dataset.loaded!=="yes"){
+    video.preload=i===index?"auto":"metadata";
+    video.src=video.dataset.src;
+    video.dataset.loaded="yes";
+   }
+  }
+
+  if(image&&image.dataset.loaded!=="yes"){
+   image.src=image.dataset.src;
+   image.dataset.loaded="yes";
+  }
+ });
+}
+
 function updatePlayback(){
+ prepareMedia(currentIndex);
+
  posts.forEach((post,index)=>{
   const video=post.querySelector("video");
   if(!video)return;
@@ -545,11 +581,21 @@ function updatePlayback(){
   if(index===currentIndex){
    video.muted=true;
 
-   video.play().then(()=>{
-    post.classList.remove("paused");
-   }).catch(()=>{
-    post.classList.add("paused");
-   });
+   const playVideo=()=>{
+    if(index!==currentIndex)return;
+
+    video.play().then(()=>{
+     post.classList.remove("paused");
+    }).catch(()=>{
+     post.classList.add("paused");
+    });
+   };
+
+   if(video.readyState>=2){
+    playVideo();
+   }else{
+    video.addEventListener("canplay",playVideo,{once:true});
+   }
   }else{
    video.pause();
   }
@@ -581,7 +627,6 @@ function goToPost(index){
 
  updatePlayback();
 
- /* Release the swipe lock after the scroll transition */
  clearTimeout(moveTimer);
  moveTimer=setTimeout(()=>{
   feed.scrollTop=destination;
@@ -599,7 +644,7 @@ function goToPost(index){
  );
 }
 
-/* PREVENT MOMENTUM AND MULTIPLE SWIPES */
+/* TOUCH NAVIGATION */
 
 feed.addEventListener("touchstart",event=>{
  if(event.touches.length!==1||moving)return;
@@ -652,7 +697,6 @@ feed.addEventListener("wheel",event=>{
  if(wheelLocked||moving||Math.abs(event.deltaY)<20)return;
 
  wheelLocked=true;
-
  goToPost(currentIndex+(event.deltaY>0?1:-1));
 
  setTimeout(()=>{
@@ -660,15 +704,22 @@ feed.addEventListener("wheel",event=>{
  },500);
 },{passive:false});
 
-/* KEEP THE CURRENT POST POSITION AFTER RESIZE */
+/* RESIZE */
 
 window.addEventListener("resize",()=>{
  if(!posts.length)return;
 
+ posts.forEach(post=>{
+  const height=feed.clientHeight;
+  post.style.height=height+"px";
+  post.style.flexBasis=height+"px";
+  post.style.minHeight=height+"px";
+ });
+
  feed.scrollTop=currentIndex*feed.clientHeight;
 });
 
-/* ACTION BUTTONS */
+/* BUTTONS */
 
 feed.addEventListener("click",event=>{
  const button=event.target.closest("[data-action]");
@@ -734,10 +785,7 @@ function activateVideoEvents(){
 
 async function load(){
  try{
-  const response=await fetch(
-   API+"?refresh="+Date.now(),
-   {cache:"no-store"}
-  );
+  const response=await fetch(API,{cache:"default"});
 
   if(!response.ok){
    throw Error("API error "+response.status);
@@ -777,8 +825,8 @@ async function load(){
    article.id="post-"+post.id;
 
    const media=isGif
-    ?`<img src="${esc(post.url)}" alt="Animated GIF" loading="${index<2?"eager":"lazy"}">`
-    :`<video src="${esc(post.url)}" muted loop playsinline autoplay preload="${index===0?"auto":"metadata"}"></video>`;
+    ?`<img data-src="${esc(post.url)}" alt="Animated GIF" decoding="async">`
+    :`<video data-src="${esc(post.url)}" muted loop playsinline preload="none"></video>`;
 
    article.innerHTML=`
     <div class="post-media">
@@ -835,7 +883,6 @@ async function load(){
 
   posts=[...feed.querySelectorAll(".post")];
 
-  /* Open a shared post if its ID exists */
   if(location.hash.startsWith("#post-")){
    const wanted=decodeURIComponent(location.hash.slice(1));
    const found=posts.findIndex(post=>post.id===wanted);
@@ -843,7 +890,6 @@ async function load(){
    if(found>=0)currentIndex=found;
   }
 
-  /* Set exact post height after feed layout */
   function sizePosts(){
    const height=feed.clientHeight;
 
