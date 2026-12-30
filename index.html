@@ -783,12 +783,12 @@ async function load(){
    kind:getKind(post)
   })).filter(post=>
    post.url&&
-   (post.kind==="video"||post.kind==="gif")
+   post.kind==="video"
   );
 
   if(!mediaPosts.length){
    feed.innerHTML=
-    '<div class="empty">No videos or GIFs have been published yet.</div>';
+    '<div class="empty">No videos have been published yet.</div>';
    return;
   }
 
