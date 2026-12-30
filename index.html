@@ -963,7 +963,7 @@ async function loadTokStar() {
       throw new Error("Invalid posts response.");
     }
 
-    allPosts = data.posts;
+    allPosts = data.posts.filter(post => post.content_type === "video");
 
     allPosts.forEach(post => {
       const username = post.creator_username;
@@ -980,7 +980,7 @@ async function loadTokStar() {
 
     if (allPosts.length === 0) {
       feed.innerHTML =
-        '<div class="empty-state">No posts published yet.</div>';
+        '<div class="empty-state">No videos published yet.</div>';
       return;
     }
 
